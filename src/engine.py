@@ -218,8 +218,8 @@ def assign_problem(students, n, sep_data, join_data):
     bad_gender = [s for s in students if s.get("성별") not in ("남", "여")]
     if bad_gender:
         names = ", ".join(_who(s) for s in bad_gender[:5]) + (f" 외 {len(bad_gender) - 5}명" if len(bad_gender) > 5 else "")
-        return {"cause": f"성별이 '남' 또는 '여'가 아닌 학생이 {len(bad_gender)}명 있어요: {names}",
-                "steps": [{"text": "엑셀 명단에서 이 학생들의 성별 칸을 '남' 또는 '여'로 고친 뒤 명단을 다시 불러오세요.", "go": "setup"}]}
+        return {"cause": f"성별이 '남성'·'여성'(또는 '남'·'여')이 아닌 학생이 {len(bad_gender)}명 있어요: {names}",
+                "steps": [{"text": "엑셀 명단에서 이 학생들의 성별 칸을 '남성'·'여성' 또는 '남'·'여'로 고친 뒤 명단을 다시 불러오세요.", "go": "setup"}]}
     if n > total:
         return {"cause": f"학생은 {total}명인데 학급을 {n}개로 나누려고 했어요.",
                 "steps": [{"text": f"학급 수를 {total}개 이하로 줄이세요.", "go": "assign"}]}

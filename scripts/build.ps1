@@ -23,7 +23,7 @@ if (-not $Iscc) { throw 'Inno Setup을 설치하거나 -Iscc로 ISCC.exe 경로�
 
 Push-Location $root
 try {
-    foreach ($test in @('test_assign_rules.py', 'test_homonym.py', 'test_release.py')) {
+    foreach ($test in @('test_assign_rules.py', 'test_gender.py', 'test_homonym.py', 'test_release.py')) {
         & $Python "tests/$test"
         if ($LASTEXITCODE -ne 0) { throw "테스트 실패: $test" }
     }
