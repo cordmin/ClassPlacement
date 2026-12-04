@@ -51,7 +51,11 @@ function flashSaved() {
   el.hidden = false;
   el.classList.add("saving");
   clearTimeout(savedTimer);
-  savedTimer = setTimeout(() => el.classList.remove("saving"), 900);
+  // 잠깐 돌다가 멈추고, 조금 뒤 사라진다
+  savedTimer = setTimeout(() => {
+    el.classList.remove("saving");
+    savedTimer = setTimeout(() => { el.hidden = true; }, 1500);
+  }, 900);
 }
 
 /* ═══════════════════════════════════════════════════════
