@@ -43,7 +43,7 @@ async function api(url, method="GET", body=null) {
   if (method !== "GET" && !NO_AUTOSAVE.test(url) && data?.ok !== false) flashSaved();
   return data;
 }
-const NO_AUTOSAVE = /^\/api\/(window|update|settings|download_template)/;
+const NO_AUTOSAVE = /^\/api\/(window|update|settings|download_template|save_json)/;
 let savedTimer = 0;
 function flashSaved() {
   const el = document.getElementById("saveState");

@@ -13,9 +13,9 @@ from flask import Flask, jsonify, request, send_from_directory
 
 import excel
 import updater
-from engine import (HOMONYM_REASON, assign, build_result, match_student, push_history, same_student,
+from engine import (HOMONYM_REASON, assign, assign_problem, broken_rules, build_result, match_student, push_history, same_student,
                     student_frame, sync_homonym_groups)
-from store import DATA_DIR, SETTINGS, STATE, load_configs, read_json, reset_configs, save_configs, write_json
+from store import DATA_DIR, EMPTY_STATE, SETTINGS, STATE, load_configs, read_json, reset_configs, save_configs, write_json
 
 BASE = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
 app = Flask(__name__, static_folder=os.path.join(BASE, "static"), static_url_path="")
@@ -33,8 +33,8 @@ def ask_open():
     return r[0] if r else None
 
 
-def ask_save(filename):
-    r = WINDOW.create_file_dialog(webview.FileDialog.SAVE, save_filename=filename, file_types=XLSX)
+def ask_save(filename, file_types=XLSX):
+    r = WINDOW.create_file_dialog(webview.FileDialog.SAVE, save_filename=filename, file_types=file_types)
     return (r if isinstance(r, str) else r[0]) if r else None
 
 
@@ -129,6 +129,34 @@ def api_save_excel():
         return jsonify({"ok": False, "msg": str(e)})
 
 
+@app.route("/api/save_json", methods=["POST"])
+def api_save_json():
+    """지금까지의 작업 내역 전체(STATE)를 JSON 파일 하나로 저장"""
+    path = ask_save(f"학급편성작업{datetime.now():%y%m%d.%H시%M분}.json", ("JSON 파일 (*.json)",))
+    if not path:
+        return jsonify({"ok": False, "msg": "취소되었습니다."})
+    try:
+        write_json(path, {"version": updater.APP_VERSION, **STATE})
+        return jsonify({"ok": True, "path": path})
+    except Exception as e:
+        return jsonify({"ok": False, "msg": str(e)})
+
+
+@app.route("/api/load_json", methods=["POST"])
+def api_load_json():
+    """저장해 둔 JSON 작업 내역으로 지금 작업을 바꾼다"""
+    r = WINDOW.create_file_dialog(webview.FileDialog.OPEN, file_types=("JSON 파일 (*.json)",))
+    if not r:
+        return jsonify({"ok": False, "msg": "파일을 선택하지 않았습니다."})
+    data = read_json(r[0])
+    if not isinstance(data, dict) or not isinstance(data.get("student_list"), list):
+        return jsonify({"ok": False, "msg": "학급편성 작업 파일이 아니에요."})
+    STATE.update({k: data.get(k, copy.deepcopy(v)) for k, v in EMPTY_STATE.items()})
+    sync_homonyms()
+    save_configs()
+    return jsonify({"ok": True})
+
+
 # ── 배정 ──────────────────────────────────────────────────
 
 @app.route("/api/assign", methods=["POST"])
@@ -147,7 +175,13 @@ def api_assign():
         all_s = all_s.sort_values("성적", ascending=False)
         all_s["반"] = all_s["반"].astype(str)
         all_s["번호"] = all_s["번호"].astype(str)
+        failure = assign_problem(all_s.to_dict(orient="records"), n, STATE["sep_data"], STATE["join_data"])
+        if failure:
+            return jsonify({"ok": False, "failure": failure})
         classes = assign(all_s, n, STATE["sep_data"], STATE["join_data"], score_gap)
+        failure = broken_rules(classes, STATE["sep_data"], STATE["join_data"])
+        if failure:   # 규칙을 어긴 결과는 저장하지 않는다
+            return jsonify({"ok": False, "failure": failure})
         STATE.update(num_classes=n, score_gap=score_gap, score_rate=request.json.get("score_rate"),
                      class_data=classes, history=[], initial=copy.deepcopy(classes), dirty=True)
         return result_response()

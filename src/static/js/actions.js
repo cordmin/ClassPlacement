@@ -23,7 +23,7 @@ async function downloadTemplate() {
   const r = await api("/api/download_template", "POST");
   hideLoading();
   if (r.ok) {
-    toast("양식 다운로드 완료! ✅", "success");
+    toast("양식 다운로드 완료!", "success");
   } else {
     toast(r.msg, "error");
   }
@@ -54,6 +54,10 @@ function openAssignModal() {
   updateScoreLabel();
   document.getElementById("assign-modal-overlay").classList.add("show");
 }
+// Esc 로 자동 편성 창 닫기 (창 안 어디에 커서가 있든)
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && document.getElementById("assign-modal-overlay").classList.contains("show")) closeAssignModal();
+});
 function stepClasses(d) {
   const input = document.getElementById("modalNumClasses");
   input.value = Math.min(30, Math.max(1, (parseInt(input.value) || 1) + d));
@@ -105,10 +109,40 @@ async function runAssign(n, rules) {
   showLoading("배정 엔진 실행 중...");
   const r = await api("/api/assign", "POST", { num_classes: n, ...rules });
   hideLoading();
+  if (r.failure) { openAssignFail(r.failure); return; }
   if (!r.ok) { toast("오류: " + r.msg, "error"); return; }
   applyResult(r.result);
-  toast("학급 배정이 완벽하게 완료되었습니다! ✅", "success");
+  toast("학급 배정이 완벽하게 완료되었습니다!", "success");
   navigate("manual");
+}
+
+// 자동 편성 실패 창: 원인 한 줄 + 해결 방법(① ② ③)과 그 일을 할 곳으로 가는 버튼
+const FAIL_GO = { setup: ["기초 편성 작업", () => navigate("setup")], assign: ["학급 수 바꾸기", () => openAssignModal()] };
+function openAssignFail(f) {
+  document.getElementById("failCause").textContent = f.cause;
+  const box = document.getElementById("failSteps");
+  box.replaceChildren(...f.steps.map((st, i) => {
+    const row = document.createElement("div");
+    row.className = "fail-step";
+    const text = document.createElement("span");
+    text.innerHTML = `<span class="no">${String.fromCharCode(0x2460 + i)}</span>`;
+    text.append(st.text);
+    row.append(text);
+    const go = FAIL_GO[st.go];
+    if (go) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "fail-go"; b.textContent = go[0];
+      b.onclick = () => { closeAssignFail(); go[1](); };
+      row.append(b);
+    }
+    return row;
+  }));
+  const ov = document.getElementById("fail-overlay");
+  ov.classList.add("show");
+  ov.querySelector(".btn-navy").focus();
+}
+function closeAssignFail() {
+  document.getElementById("fail-overlay").classList.remove("show");
 }
 
 async function saveExcel() {
@@ -116,8 +150,22 @@ async function saveExcel() {
   showLoading("결과 저장 중...");
   const r = await api("/api/save_excel", "POST");
   hideLoading();
-  toast(r.ok ? "저장 완료! ✅" : r.msg, r.ok ? "success" : "error");
+  toast(r.ok ? "저장 완료!" : r.msg, r.ok ? "success" : "error");
   return r.ok;
+}
+
+// 지금까지의 모든 작업(명단·분리/통합·편성 결과·이동 기록)을 JSON 파일 하나로 저장
+async function saveWork() {
+  const r = await api("/api/save_json", "POST");
+  toast(r.ok ? "작업 내역 저장 완료!" : r.msg, r.ok ? "success" : "error");
+}
+
+// 저장해 둔 JSON 작업 내역을 열어 지금 작업을 바꾼다. 다 바꾼 뒤 화면을 새로 그린다.
+async function openWork() {
+  if (S.studentList.length && !(await openConfirm("지금 작업 중인 내역이 열어 온 내역으로 바뀌어요.\n계속할까요?"))) return;
+  const r = await api("/api/load_json", "POST");
+  if (!r.ok) { toast(r.msg, "error"); return; }
+  location.reload();
 }
 
 function applyResult(result) {

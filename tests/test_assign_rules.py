@@ -25,3 +25,19 @@ off = run(score_gap=0)
 tight = run(score_gap=5)
 assert tight[1] <= 5.1, tight
 print("ok", {"기본": (size, score, gender), "성적 보정 끔": off, "5점": tight})
+
+# 편성할 수 없는 설정이면 결과 대신 실패 안내(원인 + 해결 방법)를 돌려준다
+def fail(n=4, sep=(), join=()):
+    A.STATE.update(sep_data=list(sep), join_data=list(join))
+    r = c.post("/api/assign", json={"num_classes": n}).json
+    A.STATE.update(sep_data=[], join_data=[])
+    return r.get("failure")
+
+st = A.STATE["student_list"]
+g = lambda grp, ss, **k: [{**s, "그룹": grp, **k} for s in ss]
+assert "5명" in fail(sep=g("1", st[:5], 분리사유="교우관계"))["cause"]          # 4반에 5명 분리
+assert "통합 1그룹" in fail(join=g("1", st[:31], 통합사유="x"))["cause"]         # 한 반(30명)보다 큰 통합
+assert "함께 들어 있어요" in fail(sep=g("1", st[:2], 분리사유="x"), join=g("1", st[:2], 통합사유="x"))["cause"]
+assert "학급을 200개" in fail(n=200)["cause"]
+assert fail() is None and fail(sep=g("1", st[:4], 분리사유="x")) is None       # 되는 설정은 그대로 편성
+print("ok 실패 안내")

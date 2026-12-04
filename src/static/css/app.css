@@ -179,6 +179,10 @@ body {
   cursor: pointer;
   transition: var(--transition);
   user-select: none;
+  gap: 6px;
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 700;
 }
 .sidebar-icon-btn:hover {
   background: rgba(255, 255, 255, 0.1);
@@ -844,6 +848,17 @@ body.class-dragging, body.class-dragging * { cursor: grabbing !important; user-s
 .reset-confirm #confirmMsg { text-align: center; }
 .reset-confirm #confirmMsg::first-line { font-size: 1rem; font-weight: 700; }
 
+/* 자동 편성 실패 안내 */
+.modal-box-styled.fail-box { width: 600px; }
+.fail-label { font-size: 0.84375rem; font-weight: 700; color: var(--text-main); margin-bottom: 8px; }
+.fail-label.next { margin-top: 18px; }
+.fail-cause { padding: 11px 14px; border: 1px solid var(--line-dark); border-radius: 10px; background: var(--surface-bg); font-size: 0.84375rem; font-weight: 700; line-height: 1.55; color: var(--text-main); }
+.fail-steps { display: flex; flex-direction: column; gap: 8px; }
+.fail-step { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 7px 8px 7px 14px; border: 1px solid var(--line-dark); border-radius: 10px; font-size: 0.8125rem; line-height: 1.5; color: var(--text-main); }
+.fail-step .no { margin-right: 8px; color: var(--accent-blue); font-weight: 700; }
+.fail-go { flex: none; padding: 6px 11px; border: 1px solid var(--line-dark); border-radius: 7px; background: var(--card-bg); font-family: inherit; font-size: 0.78125rem; font-weight: 700; color: var(--text-main); white-space: nowrap; cursor: pointer; }
+.fail-go:hover { background: var(--surface-bg); }
+
 /* 독립된 이쁜 학급 수 설정 모달 전용 스타일 */
 
 .reason-chip {
@@ -913,6 +928,24 @@ button:not(:disabled):active, .nav-btn:active {
 .btn-sm:not(.group-toggle):not(.btn-navy):active, .filter-btn:not(.active):active {
   box-shadow: inset 0 3px 6px rgba(0,0,0,0.18);
 }
+
+/* 반별 성적 차이: 칸이 통째로 내려가지 않고, 누르는 동안 색만 살짝 진해짐 */
+.score-seg button:not(:disabled):active { transform: none; box-shadow: none; background: #E2E8F0; }
+.score-seg button.on:not(:disabled):active { background: var(--brand-hover); }
+
+/* 편성 결과 내려받기 (초록 버튼) */
+.btn-export {
+  display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px;
+  border: 0; border-radius: 8px; background: #15803D; color: #FFFFFF;
+  font-family: inherit; font-size: 0.78125rem; font-weight: 700; cursor: pointer;
+}
+.btn-export:hover { background: #166534; }
+.btn-export.dark { background: var(--brand); }
+.btn-export.dark:hover { background: var(--brand-hover); }
+.result-top { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+.result-top .btn-export { margin-left: auto; height: 36px; flex-shrink: 0; }
+.setup-file-btns { margin-left: auto; display: flex; gap: 8px; }
+.setup-file-btns .btn-export { height: 36px; }
 
 /* ── 타이틀바: 버전·업데이트·도움말 ── */
 .titlebar-chip {

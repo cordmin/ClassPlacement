@@ -191,6 +191,92 @@ def assign(all_s, n, sep_data, join_data, score_gap):
     return classes
 
 
+# ── 자동 편성 실패 안내 ─────────────────────────────────────
+# 실패하면 {"cause": 원인 한 줄, "steps": [{"text": 해결 방법, "go": "setup"|"assign"|None}]} 를 돌려준다.
+# go: setup = 기초 편성 작업 화면, assign = 자동 편성 창(학급 수 바꾸기)
+
+def _who(s):
+    return f"{_norm(s.get('반', ''))}반 {str(s.get('이름', '')).strip()}"
+
+
+def _groups(data):
+    g = {}
+    for s in data:
+        g.setdefault(str(s.get("그룹")), []).append(s)
+    return list(g.values())
+
+
+def _sep_label(m):
+    if m[0].get("분리사유") == HOMONYM_REASON:
+        return f"동명이인 '{str(m[0].get('이름', '')).strip()}'"
+    return f"분리 {m[0].get('그룹')}그룹"
+
+
+def assign_problem(students, n, sep_data, join_data):
+    """편성을 시작하기 전에, 어떻게 해도 규칙을 지킬 수 없는 설정을 찾는다. 없으면 None."""
+    total = len(students)
+    bad_gender = [s for s in students if s.get("성별") not in ("남", "여")]
+    if bad_gender:
+        names = ", ".join(_who(s) for s in bad_gender[:5]) + (f" 외 {len(bad_gender) - 5}명" if len(bad_gender) > 5 else "")
+        return {"cause": f"성별이 '남' 또는 '여'가 아닌 학생이 {len(bad_gender)}명 있어요: {names}",
+                "steps": [{"text": "엑셀 명단에서 이 학생들의 성별 칸을 '남' 또는 '여'로 고친 뒤 명단을 다시 불러오세요.", "go": "setup"}]}
+    if n > total:
+        return {"cause": f"학생은 {total}명인데 학급을 {n}개로 나누려고 했어요.",
+                "steps": [{"text": f"학급 수를 {total}개 이하로 줄이세요.", "go": "assign"}]}
+
+    seps, joins = _groups(sep_data), _groups(join_data)
+    big_sep = [m for m in seps if len(m) > n]
+    if big_sep:
+        m = max(big_sep, key=len)
+        steps = [{"text": f"학급 수를 {len(m)}개 이상으로 늘리세요.", "go": "assign"}]
+        if m[0].get("분리사유") != HOMONYM_REASON:
+            steps.append({"text": f"{_sep_label(m)}에서 {len(m) - n}명을 빼거나, 그룹을 둘로 나누세요.", "go": "setup"})
+        return {"cause": f"{_sep_label(m)}에 {len(m)}명이 있어서 {n}개 반에 한 명씩 나눠 넣을 수 없어요.", "steps": steps}
+
+    size = -(-total // n)   # 한 반 최대 인원
+    big_join = [m for m in joins if len(m) > size]
+    if big_join:
+        m = max(big_join, key=len)
+        return {"cause": f"통합 {m[0].get('그룹')}그룹이 {len(m)}명이라, 한 반 인원({size}명)보다 많아요.",
+                "steps": [{"text": f"통합 {m[0].get('그룹')}그룹에서 {len(m) - size}명 이상을 빼거나, 그룹을 둘로 나누세요.", "go": "setup"},
+                          {"text": f"학급 수를 줄여 한 반 인원을 늘리세요.", "go": "assign"}]}
+
+    for jm in joins:
+        for sm in seps:
+            both = [a for a in jm if any(same_student(a, b) for b in sm)]
+            if len(both) > 1:
+                names = "·".join(_who(a) for a in both)
+                return {"cause": f"{names} 학생이 통합 {jm[0].get('그룹')}그룹(같은 반)과 {_sep_label(sm)}(다른 반)에 함께 들어 있어요.",
+                        "steps": [{"text": f"이 학생들을 통합 {jm[0].get('그룹')}그룹이나 {_sep_label(sm)} 가운데 한 곳에서 빼세요.", "go": "setup"}]}
+    return None
+
+
+def broken_rules(classes, sep_data, join_data):
+    """편성을 마친 뒤 분리·동명·통합 그룹과 인원 규칙이 지켜졌는지 본다. 다 지켰으면 None."""
+    def where(s):
+        return next((i for i, c in enumerate(classes) if any(same_student(s, x) for x in c)), None)
+    for m in _groups(sep_data):
+        seen = {}
+        for s in m:
+            i = where(s)
+            if i is not None and i in seen:
+                return {"cause": f"{_sep_label(m)}의 {_who(seen[i])}·{_who(s)} 학생을 다른 반으로 떼어 놓을 방법을 찾지 못했어요. "
+                                 "분리 그룹이 서로 많이 얽혀 있거나, 통합 그룹 학생과 겹쳐 있어요.",
+                        "steps": [{"text": "학급 수를 늘려 보세요.", "go": "assign"},
+                                  {"text": "분리 그룹을 줄이거나, 여러 분리 그룹에 함께 들어 있는 학생을 정리하세요.", "go": "setup"}]}
+            seen.setdefault(i, s)
+    for m in _groups(join_data):
+        if len({where(s) for s in m}) > 1:
+            return {"cause": f"통합 {m[0].get('그룹')}그룹 학생들을 한 반에 모으지 못했어요.",
+                    "steps": [{"text": "통합 그룹 학생이 다른 통합 그룹에도 들어 있지 않은지 확인하세요.", "go": "setup"}]}
+    lens = [len(c) for c in classes]
+    if max(lens) - min(lens) > 1:
+        return {"cause": f"반 인원을 고르게 맞추지 못했어요. 반마다 {min(lens)}~{max(lens)}명이에요. 그룹으로 묶인 학생이 너무 많아 옮길 학생이 모자라요.",
+                "steps": [{"text": "통합 그룹이나 분리 그룹에 묶인 학생 수를 줄이세요.", "go": "setup"},
+                          {"text": "학급 수를 바꿔 보세요.", "go": "assign"}]}
+    return None
+
+
 def build_result(state):
     """class_data → 화면에 보낼 결과. 반 안은 이름순으로 정렬하고 full_result 도 새로 만든다."""
     classes = state["class_data"]
