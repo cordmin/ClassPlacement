@@ -48,12 +48,18 @@ jobs:
           ./scripts/build.ps1 -Python python -Iscc "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
           git archive --format=zip --prefix="ClassPlacement-$env:VERSION/" -o "release/ClassPlacement-$env:VERSION-source.zip" HEAD
 
+      # 릴리스 설명에는 이번 버전(## vX.Y.Z) 내용만 넣는다. 앱의 업데이트 안내와 같은 함수로 꺼낸다.
+      - name: Release notes for this version
+        shell: pwsh
+        run: |
+          python -c "import sys; sys.path.insert(0, 'src'); from updater import release_notes; n = release_notes(open('RELEASE_NOTES.md', encoding='utf-8').read(), 'v$env:VERSION'); n or sys.exit('RELEASE_NOTES.md 에 v$env:VERSION 내용이 없습니다.'); open('release-body.md', 'w', encoding='utf-8').write(''.join('- ' + x + chr(10) for x in n))"
+
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ env.VERSION }}
           name: v${{ env.VERSION }}
           target_commitish: ${{ github.sha }}
-          body_path: RELEASE_NOTES.md
+          body_path: release-body.md
           files: |
             release/ClassPlacementSetup.exe
             release/ClassPlacement-${{ env.VERSION }}-source.zip
