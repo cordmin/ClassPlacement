@@ -165,6 +165,7 @@ def api_assign():
         all_s = excel.read_students(STATE["file_path"])
     elif STATE["student_list"]:
         all_s = pd.DataFrame(STATE["student_list"])
+        all_s["성별"] = all_s["성별"].map(lambda g: excel.GENDER_IN.get(str(g).strip(), g))   # 저장 파일엔 '남성'·'여성'이 있을 수 있다
     else:
         return jsonify({"ok": False, "msg": "엑셀 파일을 먼저 로드하세요."})
     try:

@@ -137,7 +137,8 @@ def assign(all_s, n, sep_data, join_data, score_gap):
             if key not in assigned:
                 forbidden = {class_of(k) for g in groups if key in g for k in g}
                 lens = [len(c) for c in classes]
-                sorted_idxs = sorted(range(n), key=lambda i: lens[i])
+                old = [sum(1 for x in c if x.get("반") == d.get("반")) for c in classes]   # 인원이 같으면 예전 같은 반이 적은 반
+                sorted_idxs = sorted(range(n), key=lambda i: (lens[i], old[i]))
                 c_idx = next((i for i in sorted_idxs if i not in forbidden), sorted_idxs[0])
                 classes[c_idx].append(d)
                 assigned.add(key); fixed.add(key)
@@ -155,7 +156,8 @@ def assign(all_s, n, sep_data, join_data, score_gap):
         name = str(d.get("이름", "")).strip()
         lens = [len(c) for c in classes]
         same = [sum(1 for x in c if x.get("성별") == gender) for c in classes]   # 인원이 같으면 같은 성별이 적은 반
-        sorted_idxs = sorted(range(n), key=lambda i: (lens[i], same[i]))
+        old = [sum(1 for x in c if x.get("반") == d.get("반")) for c in classes]   # 그것도 같으면 예전 같은 반이 적은 반
+        sorted_idxs = sorted(range(n), key=lambda i: (lens[i], same[i], old[i]))
         if name in duplicate_names:
             forbidden = name_assigned_classes[name]
             c_idx = next((i for i in sorted_idxs if i not in forbidden), sorted_idxs[0])

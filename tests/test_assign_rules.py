@@ -41,3 +41,15 @@ assert "함께 들어 있어요" in fail(sep=g("1", st[:2], 분리사유="x"), j
 assert "학급을 200개" in fail(n=200)["cause"]
 assert fail() is None and fail(sep=g("1", st[:4], 분리사유="x")) is None       # 되는 설정은 그대로 편성
 print("ok 실패 안내")
+
+# 저장 파일 명단처럼 성별이 '남성'·'여성'이어도 편성된다 (엑셀 없이 저장 명단으로 편성할 때)
+A.STATE["student_list"] = [{**s, "성별": s["성별"] + "성"} for s in st]
+assert run()[2] <= 1
+A.STATE["student_list"] = st
+
+# 예전 같은 반 학생이 한 반에 몰리지 않는다 (인원·성별이 같을 때 마지막 기준)
+from collections import Counter
+r = c.post("/api/assign", json={"num_classes": 9}).json
+most = max(Counter((x["배정학급"], x["기존반"]) for x in r["result"]["list"]).values())
+assert most <= 5, most   # 마지막 기준이 없으면 6
+print("ok 성별 표기, 예전 같은 반 최대", most)
