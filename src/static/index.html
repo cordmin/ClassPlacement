@@ -303,22 +303,40 @@
             </div>
             <div class="card-body">
               <section class="vf-help">
-                <h3><span class="n">1</span>자동 편성 규칙</h3>
-                <div class="vf-kv">
-                  <div>1. 통합 그룹</div><div>같은 그룹 학생을 인원이 가장 적은 반에 통째로 넣어요.</div>
-                  <div>2. 분리 그룹</div><div>같은 그룹 학생을 서로 다른 반에 넣어요.</div>
-                  <div>3. 동명이인</div><div>이름이 같은 학생도 서로 다른 반에 넣어요.</div>
-                  <div>4. 나머지 학생</div><div>성적 높은 순으로, 인원이 적은 반부터 넣어요. 인원이 같으면 같은 성별이 적은 반을 골라요.</div>
-                  <div>5. 인원 맞추기</div><div>반끼리 인원 차이가 1명 이하가 될 때까지 옮겨요.</div>
-                  <div>6. 성적 맞추기</div><div>같은 성별끼리 바꿔서 반 평균 차이를 자동 편성에서 고른 기준 안으로 줄여요.</div>
-                </div>
+                <h3>자동 편성 순서</h3>
+                <ol class="af-steps">
+                  <li><span class="af-num">1</span><div>
+                    <div class="af-title"><b>통합 그룹</b><span class="af-tag">자리 고정</span></div>
+                    <p>한 반에 함께 배정</p>
+                  </div></li>
+                  <li><span class="af-num">2</span><div>
+                    <div class="af-title"><b>분리 그룹</b><span class="af-tag">자리 고정</span></div>
+                    <p>서로 다른 반에 배정 (동명이인 포함)</p>
+                  </div></li>
+                  <li><span class="af-num">3</span><div>
+                    <div class="af-title"><b>나머지 학생</b></div>
+                    <p>성적순으로 인원이 적은 반부터 배정</p>
+                  </div></li>
+                  <li><span class="af-num">4</span><div>
+                    <div class="af-title"><b>인원 맞추기</b></div>
+                    <p>반별 인원 차이 1명 이하</p>
+                  </div></li>
+                  <li><span class="af-num">5</span><div>
+                    <div class="af-title"><b>성적 맞추기</b></div>
+                    <p>같은 성별끼리 바꿔 반 평균 차이 줄이기</p>
+                  </div></li>
+                </ol>
               </section>
               <section class="vf-help">
-                <h3><span class="n">2</span>자주 묻는 질문</h3>
-                <div class="vf-faq"><b>Q. 성적 균형이 '검토'로 나와요.</b><span>평균이 높은 반의 학생과 낮은 반의 같은 성별 학생을 수동 학급 편성에서 바꿔 보세요.</span></div>
-                <div class="vf-faq"><b>Q. 실행취소가 안 돼요.</b><span>엑셀로 저장하면 이동 기록이 지워져요. 저장한 모습이 새 출발점이에요.</span></div>
-                <div class="vf-faq"><b>Q. 처음 배정 결과로 돌아가고 싶어요.</b><span>수동 학급 편성에서 이동 기록(▾)을 열고 '처음 배정결과로 초기화'를 누르세요.</span></div>
-                <div class="vf-faq"><b>Q. 동명 그룹을 지울 수 있나요?</b><span>아니요. 이름이 같은 학생은 항상 다른 반에 넣어요.</span></div>
+                <h3>부가 규칙</h3>
+                <div class="af-rules">
+                  <div><b>동점일 때</b><span>같은 성별·기존 같은 반이 적은 반 우선</span></div>
+                  <div><b>동명이인</b><span>자동으로 분리 그룹에 등록</span></div>
+                  <div><b>여러 그룹</b><span>한 학생이 여러 분리 그룹에 소속 가능</span></div>
+                  <div><b>성적 차이 기준</b><span>자동 편성 창에서 선택 (아주 작게~크게)</span></div>
+                  <div><b>편성 전 점검</b><span>지킬 수 없는 설정이면 편성 중단, 원인 안내</span></div>
+                  <div><b>편성 후 점검</b><span>규칙을 어긴 결과는 저장 안 함</span></div>
+                </div>
               </section>
             </div>
           </div>
