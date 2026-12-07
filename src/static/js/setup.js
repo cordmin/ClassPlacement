@@ -160,13 +160,16 @@ function groupInfo() {
     (badges[key] ||= []).push(`<span class="led led-join"></span>`);
     (labels[key] ||= []).push(`통합 ${s["그룹"]}그룹`);
   });
-  // 두 그룹에 속하면 색을 둘 다 합침
+  // 여러 종류의 그룹에 속하면 색을 합침. 같은 종류 그룹이 여럿이어도 색은 한 번만 (테두리가 겹겹이 굵어지지 않게)
   ["sep", "join"].forEach(mode => Object.values(groupsOf(mode)).forEach(({ reason, members }) => {
     const color = `var(--led-${mode === "join" ? "join" : reason === HOMONYM_REASON ? "homonym" : "sep"})`;
     const keys = members.map(_makeKey);
     keys.forEach(k => {
       const m = mates[k] ||= new Map();
-      keys.forEach(o => m.set(o, [...(m.get(o) || []), color]));
+      keys.forEach(o => {
+        const colors = m.get(o) || [];
+        if (!colors.includes(color)) m.set(o, [...colors, color]);
+      });
     });
   }));
   return { badges, sepKeys, homonymKeys, labels, mates };
