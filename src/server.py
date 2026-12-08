@@ -161,14 +161,14 @@ def api_load_json():
 
 @app.route("/api/assign", methods=["POST"])
 def api_assign():
-    if STATE["file_path"] and os.path.exists(STATE["file_path"]):
-        all_s = excel.read_students(STATE["file_path"])
-    elif STATE["student_list"]:
-        all_s = pd.DataFrame(STATE["student_list"])
-        all_s["성별"] = all_s["성별"].map(lambda g: excel.GENDER_IN.get(str(g).strip(), g))   # 저장 파일엔 '남성'·'여성'이 있을 수 있다
-    else:
-        return jsonify({"ok": False, "msg": "엑셀 파일을 먼저 로드하세요."})
     try:
+        if STATE["file_path"] and os.path.exists(STATE["file_path"]):
+            all_s = excel.read_students(STATE["file_path"])
+        elif STATE["student_list"]:
+            all_s = pd.DataFrame(STATE["student_list"])
+            all_s["성별"] = all_s["성별"].map(lambda g: excel.GENDER_IN.get(str(g).strip(), g))   # 저장 파일엔 '남성'·'여성'이 있을 수 있다
+        else:
+            return jsonify({"ok": False, "msg": "엑셀 파일을 먼저 로드하세요."})
         n = int(request.json.get("num_classes", 0))
         if n <= 0:
             return jsonify({"ok": False, "msg": "학급 수를 입력하세요."})

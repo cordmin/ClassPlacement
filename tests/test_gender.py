@@ -24,6 +24,25 @@ for bad in ("여자", "M", None):                                # 다른 말·�
     except ValueError as e:
         assert "3행 이영희" in str(e) and "'남성'·'여성' 또는 '남'·'여'" in str(e), e
 
+mixed = os.path.join(d, "추가 열이 있는 명단.xlsx")
+wb = openpyxl.Workbook()
+ws = wb.active
+ws.title = excel.SHEET
+ws.append(["비고", "이름", "성적", "반", "번호", "연락처", "성별"])
+ws.append(["편성과 무관한 정보", "테스트", 91, 2, 7, "가상 연락처", "여성"])
+ws.append(["학생 자료가 없는 행", None, None, None, None, "가상 연락처", None])
+wb.save(mixed)
+assert excel.read_students(mixed).to_dict(orient="records") == [
+    {"반": 2, "번호": 7, "이름": "테스트", "성별": "여", "성적": 91},
+]
+ws.delete_cols(3)
+wb.save(mixed)
+try:
+    excel.read_students(mixed)
+    raise AssertionError("성적 칸이 없는 명단을 받아들임")
+except ValueError as e:
+    assert "'성적' 칸이 없습니다" in str(e), e
+
 out = os.path.join(d, "결과.xlsx")
 excel.write_result(out, [{"배정학급": "1반", "번호": 1, "이름": "가", "성별": "남", "성적": 1, "기존반": "1", "기존번호": "1"},
                          {"배정학급": "1반", "번호": 2, "이름": "나", "성별": "여", "성적": 2, "기존반": "2", "기존번호": "2"}],

@@ -69,7 +69,7 @@ class ReleaseTests(unittest.TestCase):
             self.assertEqual(policy.status_code, 200)
             text = policy.data.decode('utf-8')
             self.assertTrue(text.startswith('학급 편성 프로그램 개인정보 처리방침'))
-            self.assertIn('만 14세 미만 학생', text)
+            self.assertIn('제8조 (만 14세 미만 아동의 개인정보)', text)
             self.assertIn('%APPDATA%\\학급편성', text)
 
     def test_new_version_and_latest(self):

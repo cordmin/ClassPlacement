@@ -23,9 +23,12 @@ GENDER_OUT = {"남": "남성", "여": "여성"}
 
 
 def read_students(path):
-    df = pd.read_excel(path, sheet_name=SHEET)
-    if "성별" not in df.columns:
-        raise ValueError("명단에 '성별' 칸이 없습니다. 명단 양식을 내려받아 다시 작성해 주세요.")
+    df = pd.read_excel(path, sheet_name=SHEET, usecols=lambda column: column in HEADERS)
+    missing = [column for column in HEADERS if column not in df.columns]
+    if missing:
+        labels = ", ".join(f"'{column}'" for column in missing)
+        raise ValueError(f"명단에 {labels} 칸이 없습니다. 명단 양식을 내려받아 다시 작성해 주세요.")
+    df = df.dropna(how="all")
     gender = df["성별"].map(lambda v: str(v).strip() if pd.notna(v) else "")
     bad = [f"{i + 2}행 {df.at[i, '이름']}('{g}')" if g else f"{i + 2}행 {df.at[i, '이름']}(빈칸)"
            for i, g in gender.items() if g not in GENDER_IN]
