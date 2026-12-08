@@ -16,7 +16,7 @@ AppPublisher=이경민
 AppSupportURL=https://github.com/cordmin/ClassPlacement
 DefaultDirName={autopf}\학급편성
 DisableProgramGroupPage=yes
-InfoBeforeFile=..\src\static\privacy.txt
+InfoBeforeFile=..\.build\privacy.rtf
 PrivilegesRequired=lowest
 OutputDir=..\release
 ; updater.py 의 SETUP_ASSET 과 같아야 한다.
@@ -41,7 +41,7 @@ Source: "update-progress.ps1"; Flags: dontcopy
 Source: "..\src\static\assets\app.ico"; Flags: dontcopy
 Source: "..\src\static\assets\app-icon.png"; Flags: dontcopy
 Source: "..\.build\dist\{#MyAppExe}"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\src\static\privacy.txt"; DestDir: "{app}"; DestName: "개인정보처리방침.txt"; Flags: ignoreversion
+Source: "..\.build\privacy.rtf"; DestDir: "{app}"; DestName: "개인정보처리방침.rtf"; Flags: ignoreversion
 Source: "..\src\static\licenses.txt"; DestDir: "{app}"; DestName: "오픈소스라이선스.txt"; Flags: ignoreversion
 Source: "..\src\resources\학생기초자료(예시).xlsx"; DestDir: "{app}"; Flags: ignoreversion
 

@@ -35,6 +35,8 @@ try {
 
     $version = & $Python -c "import sys; sys.path.insert(0, 'src'); import updater; print(updater.APP_VERSION)"
     if ($LASTEXITCODE -ne 0) { throw '버전 확인 실패' }
+    & $Python scripts/make_privacy_rtf.py
+    if ($LASTEXITCODE -ne 0) { throw '설치 화면용 개인정보 처리방침 생성 실패' }
     & $Iscc "/DMyAppVersion=$version" packaging/installer.iss
     if ($LASTEXITCODE -ne 0) { throw '설치 파일 빌드 실패' }
     Write-Output "완료: release/ClassPlacementSetup.exe (v$version)"
