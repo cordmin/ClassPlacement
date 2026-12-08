@@ -17,7 +17,7 @@ jobs:
     env:
       PYTHONUTF8: '1'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Set version
         shell: pwsh
@@ -28,11 +28,11 @@ jobs:
           if (git ls-remote --tags origin "refs/tags/v$ver") { throw "v$ver 은 이미 배포됐습니다. APP_VERSION 을 올려 주세요." }
           "VERSION=$ver" >> $env:GITHUB_ENV
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
 
@@ -54,7 +54,7 @@ jobs:
         run: |
           python -c "import sys; sys.path.insert(0, 'src'); from updater import release_notes; n = release_notes(open('RELEASE_NOTES.md', encoding='utf-8').read(), 'v$env:VERSION'); n or sys.exit('RELEASE_NOTES.md 에 v$env:VERSION 내용이 없습니다.'); open('release-body.md', 'w', encoding='utf-8').write(''.join('- ' + x + chr(10) for x in n))"
 
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v3
         with:
           tag_name: v${{ env.VERSION }}
           name: v${{ env.VERSION }}
