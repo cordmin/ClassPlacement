@@ -175,6 +175,22 @@ function groupInfo() {
   return { badges, sepKeys, homonymKeys, labels, mates };
 }
 
+// 검색: 이름에 검색어가 들어간 학생만 밝게 칠하고 나머지는 흐리게 — 기초 편성·수동 편성 판이 같이 씀
+// scroll: 글자를 칠 때만 반마다 첫 학생이 보이게 내림 (다시 그릴 때는 보던 자리 그대로)
+function applySearch(boardId, input, scroll) {
+  const q = input.value.trim();
+  const board = document.getElementById(boardId);
+  board.classList.toggle("searching", !!q);
+  const firsts = new Map(); // 반 명단 → 그 반 첫 학생
+  board.querySelectorAll(".class-student").forEach(el => {
+    const hit = !!q && el.querySelector(".student-num + span").textContent.includes(q);
+    el.classList.toggle("search-hit", hit);
+    if (hit && !firsts.has(el.parentElement)) firsts.set(el.parentElement, el);
+  });
+  // 맨 앞 반을 마지막에 넘겨야 판이 그 반 쪽에 머묾
+  if (scroll) [...firsts.values()].reverse().forEach(el => el.scrollIntoView({ block: "nearest", inline: "nearest" }));
+}
+
 function renderSetupBoard() {
   const inner = document.getElementById("setupBoard");
   const scrollTops = [...inner.querySelectorAll(".class-list")].map(el => el.scrollTop);
@@ -237,6 +253,7 @@ function renderSetupBoard() {
     inner.appendChild(card);
     list.scrollTop = scrollTops[i] || 0;
   });
+  applySearch("setupBoard", document.getElementById("setupSearch"));
 }
 
 function renderGroupPanel(mode) {

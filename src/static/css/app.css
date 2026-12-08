@@ -885,19 +885,25 @@ body.class-dragging, body.class-dragging * { cursor: grabbing !important; user-s
 .num-unit input { width: 26px !important; text-align: right !important; padding: 0; }
 .num-unit span { margin-left: 2px; font-size: 0.875rem; font-weight: 700; color: var(--brand); }
 .num-stepper input::-webkit-outer-spin-button, .num-stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-.score-value { font-size: 0.9375rem; font-weight: 700; color: var(--brand); }
-/* 반별 성적 차이: 네 칸 버튼 중 하나 고르기 */
-.score-seg { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 12px; border: 1px solid var(--line-dark); border-radius: var(--radius-md); overflow: hidden; }
-.score-seg button { border: 0; background: var(--card-bg); padding: 10px 0; font-family: inherit; font-size: 0.78125rem; font-weight: 600; color: var(--text-sub); cursor: pointer; transition: background 0.15s ease, color 0.15s ease; }
-.score-seg button + button { border-left: 1px solid var(--line-color); }
-.score-seg button:hover { background: var(--surface-bg); }
-.score-seg button.on { background: var(--brand); color: #FFFFFF; font-weight: 800; }
-/* 점수 옆 ? 에 마우스를 올리면 계산 방법 말풍선 */
+/* 반별 성적 차이: 글자 아래 카드 세 장, 카드마다 몇 점 이내인지 */
+.score-pick { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.score-cards { align-self: stretch; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.score-cards button { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 10px 4px; border: 1px solid var(--line-dark); border-radius: var(--radius-md); background: var(--card-bg); font-family: inherit; color: var(--brand); cursor: pointer; transition: background 0.15s ease, border-color 0.15s ease; }
+.score-cards b { font-size: 0.8125rem; font-weight: 700; }
+.score-cards span { font-size: 0.6875rem; font-weight: 500; color: var(--text-sub); }
+.score-cards button:hover { background: var(--surface-bg); }
+.score-cards button.on { border-color: var(--brand); box-shadow: inset 0 0 0 1px var(--brand); background: #F0F4F8; }
+.score-cards button.on b { font-weight: 800; }
+/* '반별 성적 차이' 바로 옆 ? 에 마우스를 올리면 몇 점 이내인지 말풍선 */
 .score-help { position: relative; display: inline-flex; align-items: center; gap: 6px; }
 .help-dot { width: 16px; height: 16px; border-radius: 50%; background: var(--brand); color: #fff; display: grid; place-items: center; font-size: 0.625rem; font-weight: 800; cursor: help; }
-.help-tip { position: absolute; right: -6px; top: calc(100% + 10px); z-index: 5; width: 260px; padding: 10px 12px; border-radius: var(--radius-md); background: var(--brand); color: #fff; font-size: 0.75rem; font-weight: 500; line-height: 1.6; box-shadow: var(--shadow-lg); opacity: 0; visibility: hidden; transition: opacity 0.15s ease; pointer-events: none; }
+.help-tip { position: absolute; left: 0; top: calc(100% + 10px); z-index: 5; width: 260px; padding: 10px 12px; border-radius: var(--radius-md); background: var(--brand); color: #fff; font-size: 0.75rem; font-weight: 500; line-height: 1.6; box-shadow: var(--shadow-lg); opacity: 0; visibility: hidden; transition: opacity 0.15s ease; pointer-events: none; }
 .help-tip .muted { color: #94A3B8; }
 .help-dot:hover + .help-tip, .help-dot:focus + .help-tip { opacity: 1; visibility: visible; }
+/* 자동 편성 창: ? 말풍선이 창 아래로 나와도 잘리지 않게. 둥근 모서리는 머리줄·버튼 띠가 직접 */
+#assign-modal-overlay .modal-box-styled { overflow: visible; }
+#assign-modal-overlay .modal-head-styled { border-radius: calc(var(--radius-lg) - 1px) calc(var(--radius-lg) - 1px) 0 0; }
+#assign-modal-overlay .modal-btns { border-radius: 0 0 calc(var(--radius-lg) - 1px) calc(var(--radius-lg) - 1px); }
 
 .modal-input {
   width: 100%; padding: 10px 14px; border: 1px solid var(--line-dark); border-radius: var(--radius-md);
@@ -936,8 +942,8 @@ button:not(:disabled):active, .nav-btn:active {
 }
 
 /* 반별 성적 차이: 칸이 통째로 내려가지 않고, 누르는 동안 색만 살짝 진해짐 */
-.score-seg button:not(:disabled):active { transform: none; box-shadow: none; background: #E2E8F0; }
-.score-seg button.on:not(:disabled):active { background: var(--brand-hover); }
+.score-cards button:not(:disabled):active { transform: none; box-shadow: none; background: #E2E8F0; }
+.score-cards button.on:not(:disabled):active { box-shadow: inset 0 0 0 1px var(--brand); }
 
 /* 편성 결과 내려받기 (초록 버튼) */
 .btn-export {
@@ -949,9 +955,16 @@ button:not(:disabled):active, .nav-btn:active {
 .btn-export.dark { background: var(--brand); }
 .btn-export.dark:hover { background: var(--brand-hover); }
 .result-top { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
-.result-top .btn-export { margin-left: auto; height: 36px; flex-shrink: 0; }
+.result-top .btn-export, #page-manual .btn-export { height: 36px; flex-shrink: 0; }
+.result-top .btn-export, #page-manual .search-box { margin-left: auto; } /* 수동 편성: 검색창·인쇄하기를 오른쪽 끝에 */
 .setup-file-btns { margin-left: auto; display: flex; gap: 8px; }
 .setup-file-btns .btn-export { height: 36px; }
+/* 학생 이름 검색: 기초 편성은 명단 양식 왼쪽, 수동 편성은 맨 오른쪽 */
+.search-box { display: flex; align-items: center; gap: 6px; width: 180px; height: 36px; padding: 0 10px; flex-shrink: 0; background: var(--card-bg); border: 1px solid var(--line-dark); border-radius: var(--radius-md); color: var(--text-faint); cursor: text; transition: var(--transition); }
+.search-box:focus-within { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(30,41,59,0.12); }
+.search-box input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: inherit; font-size: 0.78125rem; color: var(--text-main); }
+.searching .class-student:not(.search-hit) { opacity: 0.35; }
+#setupBoard .class-student.search-hit, #boardInner .class-student.search-hit { background: #FEF9C3; box-shadow: inset 0 0 0 2px #EAB308; }
 
 /* ── 타이틀바: 버전·업데이트·도움말 ── */
 .titlebar-chip {
@@ -1019,3 +1032,26 @@ button:not(:disabled):active, .nav-btn:active {
 }
 .tour-x:hover { background: var(--surface-bg); color: var(--text-main); }
 .tour-x svg { pointer-events: none; }
+
+/* 수동 편성 인쇄: 반 카드만 가로 A4 한 장에. 이름 옆 (기존반)은 인쇄할 때만 보임 */
+.old-ban { display: none; }
+@media print {
+  @page { size: A4 landscape; margin: 8mm; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  html { font-size: 12px; }
+  body > :not(#app-root), #titlebar, #sidebar, #page-manual .action-group { display: none !important; }
+  html, body, #app-root, #app, #main, .page, .board-scroll, .board-inner, .class-list { height: auto; overflow: visible; }
+  .page, #page-manual .board-scroll { padding: 0; margin: 0; }
+  body, #main { background: none; } /* 남는 자리에 회색 없이 흰 종이 */
+  #page-manual { min-height: 100vh; justify-content: center; } /* 반 카드를 종이 위아래 가운데에 */
+  #page-manual .board-scroll { flex: none; }
+  #boardInner { min-width: 0; gap: 6px; padding: 0; }
+  #boardInner .class-card { flex: 1 1 0; min-width: 0; box-shadow: none; }
+  /* 카드가 좁아도 이름·(기존반)은 한 줄, 그룹 점은 작게 */
+  #boardInner .class-student { padding: 3px 6px; gap: 4px; }
+  #boardInner .class-student > div:first-child { flex-shrink: 0; gap: 3px !important; white-space: nowrap; }
+  #boardInner .student-num { min-width: 14px; }
+  #boardInner .setup-badges { gap: 2px; }
+  #boardInner .led { width: 6px; height: 6px; }
+  .old-ban { display: inline; color: var(--text-sub); font-weight: 500; }
+}

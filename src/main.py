@@ -20,7 +20,7 @@ if __name__ == "__main__":
     # 빈 포트를 먼저 확보한다. 이전 실행이나 다른 프로그램의 서버에 연결하지 않는다.
     http_server = make_server("127.0.0.1", 0, server.app, threaded=True)
     threading.Thread(target=http_server.serve_forever, daemon=True).start()
-    win_w, win_h = 1270, 800
+    win_w, win_h = 1420, 800  # 처음 크기 = 가장 작은 크기. shell.js 의 MIN_W, MIN_H 와 같게
     win_x = win_y = None
     try:
         sc = webview.screens[0]
@@ -32,7 +32,7 @@ if __name__ == "__main__":
     server.WINDOW = webview.create_window(
         "학급 편성", f"http://127.0.0.1:{http_server.server_port}/",
         width=win_w, height=win_h, x=win_x, y=win_y,
-        min_size=(1270, 800), frameless=True, easy_drag=False,
+        min_size=(win_w, win_h), frameless=True, easy_drag=False,
     )
     server.WINDOW.events.closing += server.on_closing
     try:

@@ -120,7 +120,7 @@ def api_save_excel():
         return jsonify({"ok": False, "msg": "취소되었습니다."})
     try:
         stats = build_result(STATE)["stats"]
-        excel.write_result(path, STATE["full_result"], stats, STATE["num_classes"])
+        excel.write_result(path, STATE["full_result"], stats, STATE["num_classes"], STATE["sep_data"], STATE["join_data"])
         # 저장했으면 되돌리기 기록은 버린다 (저장한 상태가 새 출발점)
         STATE.update(history=[], dirty=False)
         save_configs()

@@ -28,20 +28,41 @@ $form.Font = New-Object System.Drawing.Font('Malgun Gothic', 9)
 $form.ForeColor = [System.Drawing.ColorTranslator]::FromHtml('#1E293B')
 $form.AutoScaleDimensions = New-Object System.Drawing.SizeF(96, 96)
 $form.AutoScaleMode = 'Dpi'
-function SetProgressWindowRegion {
+# 창의 둥근 모서리 모양. 창을 오려 내는 모양과 회색 테두리가 이 한 모양을 같이 쓴다.
+# 칸(픽셀)의 가운데가 이 모양 안에 있으면 창에 남는다: -0.5 ~ 폭-0.5 라서 0번 칸부터 마지막 칸까지 꼭 맞는다.
+function NewRoundedPath {
     $path = New-Object System.Drawing.Drawing2D.GraphicsPath
-    $diameter = [int](32 * $form.DeviceDpi / 96)
-    $path.AddArc(0, 0, $diameter, $diameter, 180, 90)
-    $path.AddArc(($form.Width - $diameter), 0, $diameter, $diameter, 270, 90)
-    $path.AddArc(($form.Width - $diameter), ($form.Height - $diameter), $diameter, $diameter, 0, 90)
-    $path.AddArc(0, ($form.Height - $diameter), $diameter, $diameter, 90, 90)
+    $d = [float](32 * $form.DeviceDpi / 96)
+    $right = [float]($form.Width - 0.5 - $d)
+    $bottom = [float]($form.Height - 0.5 - $d)
+    $path.AddArc([float]-0.5, [float]-0.5, $d, $d, [float]180, [float]90)
+    $path.AddArc($right, [float]-0.5, $d, $d, [float]270, [float]90)
+    $path.AddArc($right, $bottom, $d, $d, [float]0, [float]90)
+    $path.AddArc([float]-0.5, $bottom, $d, $d, [float]90, [float]90)
     $path.CloseFigure()
+    $path
+}
+function SetProgressWindowRegion {
+    $path = NewRoundedPath
     $oldRegion = $form.Region
     $form.Region = New-Object System.Drawing.Region($path)
     if ($oldRegion) { $oldRegion.Dispose() }
     $path.Dispose()
+    $form.Invalidate()
 }
 $form.Add_SizeChanged({ if ($form.WindowState -ne 'Minimized') { SetProgressWindowRegion } })
+# 흰 바탕 위에서도 창 경계가 보이게 회색 테두리 (위쪽은 남색 머리 부분이 덮음)
+$form.Add_Paint({
+    param($source, $paint)
+    $paint.Graphics.SmoothingMode = 'AntiAlias'
+    # 창 가장자리 바로 위에 두 배 굵기로 그린다: 바깥 절반은 창 모양에 잘리고 안쪽 절반(한 칸)만 남아,
+    # 둥근 모서리의 계단진 끝 칸까지 회색이 덮는다 (흰 틈이 안 생김)
+    $pen = New-Object System.Drawing.Pen(([System.Drawing.ColorTranslator]::FromHtml('#94A3B8')), ([float](2 * [Math]::Max(1, [Math]::Round($form.DeviceDpi / 96)))))
+    $path = NewRoundedPath
+    $paint.Graphics.DrawPath($pen, $path)
+    $path.Dispose()
+    $pen.Dispose()
+})
 
 $header = New-Object System.Windows.Forms.Panel
 $header.Dock = 'Top'

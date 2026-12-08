@@ -36,7 +36,7 @@ function onTitlebarDblClick(e) {
 /* ═══════════════════════════════════════════════════════
    FRAMELESS WINDOW RESIZING
 ═══════════════════════════════════════════════════════ */
-const MIN_W = 1270, MIN_H = 800;
+const MIN_W = 1420, MIN_H = 800; // 기초 편성 윗줄(그룹 단추·안내·검색창·명단 단추)이 한 줄에 다 들어가는 폭. main.py 와 같게
 function mountResizeHandles() {
   const T = 6;
   const edges = [

@@ -127,7 +127,7 @@ function renderBoard(classes) {
       el.innerHTML = `
         <div style="display:flex; align-items:center; gap:8px;">
           <span class="student-num">${idx+1}</span>
-          <span style="font-weight:${badge ? '700' : '500'}">${name}</span>
+          <span style="font-weight:${badge ? '700' : '500'}">${name}</span>${st ? `<span class="old-ban">(${st.기존반})</span>` : ""}
         </div>
         ${badge}
       `;
@@ -148,6 +148,15 @@ function renderBoard(classes) {
       listEl.appendChild(el);
     });
   });
+  applySearch("boardInner", document.getElementById("manualSearch"));
+}
+
+// 인쇄: 반 카드만 한 장에 뽑음 (모양은 app.css 의 @media print). 검색 흐림은 지우고 뽑음
+function printBoard() {
+  const input = document.getElementById("manualSearch");
+  input.value = "";
+  applySearch("boardInner", input);
+  print();
 }
 
 // 놓으면: 끌던 카드는 새 자리로 스르륵 내려앉고, 동시에 나머지 반들도 새 자리로 미끄러져 들어감

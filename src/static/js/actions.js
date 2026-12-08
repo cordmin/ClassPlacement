@@ -64,7 +64,7 @@ function stepClasses(d) {
 }
 
 // 성적 단위가 달라도 뜻이 같도록 학생 성적의 퍼진 정도(표준편차)로 목표 점수를 계산
-const SCORE_STEPS = [0.02, 0.05, 0.1, 0.2];
+const SCORE_STEPS = [0.05, 0.1, 0.2];   // 작게 · 보통 · 크게
 // 지금 불러온 학생들의 성적으로 계산: 표준편차 × 고른 단계 비율
 function scoreStats() {
   const xs = S.studentList.map(s => Number(s["성적"])).filter(n => !isNaN(n));
@@ -80,13 +80,14 @@ function setScoreStep(i) {
 }
 function updateScoreLabel() {
   const { n, sd, rate, gap } = scoreStats();
-  const gapText = gap < 10 ? gap.toFixed(1) : Math.round(gap);
-  document.getElementById("scoreValue").textContent = `약 ${gapText}점 이내`;
+  const pts = g => g < 10 ? g.toFixed(1) : Math.round(g);
+  // 카드마다 몇 점 이내인지, ? 말풍선에는 어떻게 계산했는지
   document.getElementById("scoreTip").innerHTML =
-    `불러온 학생 ${n}명의 성적으로 계산했어요.<br>표준편차 ${sd.toFixed(1)}점 × ${Math.round(rate * 100)}% = <b>약 ${gapText}점</b><br>`
-    + `<span class="muted">가장 높은 반과 낮은 반의 평균 차이를 이 안으로 맞춰요.</span>`;
+    `가장 높은 반과 낮은 반의 평균 차이를<br><b>약 ${pts(gap)}점 이내</b>로 맞춰요.<br>`
+    + `<span class="muted">불러온 학생 ${n}명의 성적으로 계산: 표준편차 ${sd.toFixed(1)}점 × ${Math.round(rate * 100)}%</span>`;
   const step = Number(document.getElementById("ruleScore").value);
   [...document.getElementById("scoreTicks").children].forEach((el, i) => {
+    el.lastElementChild.textContent = `약 ${pts(sd * SCORE_STEPS[i])}점 이내`;
     el.classList.toggle("on", i === step);
     el.setAttribute("role", "radio");
     el.setAttribute("aria-checked", i === step);
