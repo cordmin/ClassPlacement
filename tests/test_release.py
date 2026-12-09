@@ -46,6 +46,13 @@ class ReleaseTests(unittest.TestCase):
                 options = main.window_options()
                 self.assertEqual((options['width'], options['height']), (1420, 800))
 
+                screen.frame = SimpleNamespace(X=-1280, Y=24, Width=1280, Height=680)
+                store.write_json(layout, {'size': [1600, 920]})
+                options = main.window_options()
+                self.assertEqual((options['x'], options['y']), (-1280, 24))
+                self.assertEqual((options['width'], options['height']), (1280, 680))
+                self.assertEqual(options['min_size'], (1280, 680))
+
     def test_open_dialog_starts_at_example_workbook_folder(self):
         with patch('server.WINDOW') as window:
             window.create_file_dialog.return_value = None

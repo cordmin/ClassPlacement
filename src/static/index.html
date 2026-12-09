@@ -490,24 +490,22 @@
 </div>
 
 <!-- 업데이트 안내 -->
-<div id="update-overlay" class="modal-overlay-bg">
-  <div class="modal-box-styled" role="dialog" aria-modal="true" aria-labelledby="updTitle">
-    <div class="modal-head-styled" id="updTitle">
-      <svg width="20" height="20"><use href="#i-download"/></svg> 새 버전 업데이트
-    </div>
-    <div class="modal-body update-body">
-      <div class="update-vers"><span id="updFrom"></span><svg width="16" height="16"><use href="#i-arrow-right"/></svg><b id="updTo"></b></div>
-      <div class="update-notes" id="updNotesBox" hidden><h4>업데이트 내역</h4><ul id="updNotes"></ul></div>
-      <div id="updMsg"></div>
-      <p id="updPreview" class="update-preview" hidden>화면 미리보기 · 실제 설치는 실행하지 않습니다.</p>
-      <div class="update-bar" id="updBar" hidden><i></i></div>
-    </div>
-    <div class="modal-btns">
-      <button class="btn-sm btn-navy" id="updOk">지금 업데이트</button>
-      <button class="btn-sm" id="updLater" onclick="closeUpdate()">나중에</button>
-    </div>
+<dialog id="updateDialog" class="modal-box-styled update-dialog" aria-labelledby="updTitle">
+  <div class="modal-head-styled" id="updTitle">
+    <svg width="20" height="20"><use href="#i-download"/></svg> 새 버전 업데이트
   </div>
-</div>
+  <div class="modal-body update-body">
+    <div class="update-vers"><span id="updFrom"></span><svg width="16" height="16"><use href="#i-arrow-right"/></svg><b id="updTo"></b></div>
+    <div class="update-notes" id="updNotesBox" hidden><h4>업데이트 내역</h4><ul id="updNotes"></ul></div>
+    <div id="updMsg" role="status"></div>
+    <p id="updPreview" class="update-preview" hidden>화면 미리보기 · 실제 설치는 실행하지 않습니다.</p>
+    <div class="update-bar" id="updBar" hidden><i></i></div>
+  </div>
+  <form method="dialog" class="modal-btns">
+    <button type="button" class="btn-sm btn-navy" id="updOk" autofocus>지금 업데이트</button>
+    <button class="btn-sm" id="updLater">나중에</button>
+  </form>
+</dialog>
 
 <!-- 가이드 투어: 밝힌 자리 옆에 설명 카드 -->
 <div id="tour" class="tour" hidden role="dialog" aria-modal="true" aria-labelledby="tourTitle" tabindex="-1">
@@ -534,8 +532,12 @@
     <p class="about-contact">leekyunggo@ai.cne.go.kr</p>
     <button type="button" class="about-privacy" onclick="openPrivacy()">개인정보 처리방침</button>
   </div>
+  <div class="about-update" id="aboutUpdateResult" hidden>
+    <p id="aboutUpdateStatus" role="status"></p>
+    <button type="button" class="btn-sm btn-navy" id="aboutUpdateDetails" hidden>업데이트 안내 보기</button>
+  </div>
   <form method="dialog" class="modal-btns">
-    <button type="button" class="btn-sm btn-navy" onclick="checkAboutUpdate()">업데이트 확인</button>
+    <button type="button" class="btn-sm btn-navy" id="aboutCheckUpdate" onclick="checkUpdate(true)">업데이트 확인</button>
     <button class="btn-sm">닫기</button>
   </form>
 </dialog>

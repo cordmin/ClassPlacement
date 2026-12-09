@@ -18,6 +18,13 @@ from store import WINDOW_LAYOUT, load_configs, read_json
 MIN_WINDOW_SIZE = (1420, 800)  # shell.js의 MIN_W, MIN_H와 같게
 
 
+def fit_window_bounds(area, width, height):
+    width, height = min(width, area.Width), min(height, area.Height)
+    x = area.X + (area.Width - width) // 2
+    y = area.Y + (area.Height - height) // 2
+    return x, y, width, height
+
+
 def window_options():
     layout = read_json(WINDOW_LAYOUT, {})
     if not isinstance(layout, dict):
@@ -30,21 +37,26 @@ def window_options():
     x = y = None
     try:
         area = webview.screens[0].frame
-        width = max(min_w, min(width, area.Width))
-        height = max(min_h, min(height, area.Height))
-        x = area.X + max(0, (area.Width - width) // 2)
-        y = area.Y + max(0, (area.Height - height) // 2)
+        x, y, width, height = fit_window_bounds(area, width, height)
+        min_w, min_h = min(min_w, area.Width), min(min_h, area.Height)
     except Exception as e:
         print(f"화면 위치 계산 예외: {e}")
-    return dict(width=width, height=height, x=x, y=y, min_size=MIN_WINDOW_SIZE,
+    return dict(width=width, height=height, x=x, y=y, min_size=(min_w, min_h),
                 maximized=layout.get("maximized") is True)
 
 
-def apply_initial_window_size(window, maximized):
-    # WinForms가 테두리를 제거하면서 줄인 크기를 창이 보이기 전에 바로잡는다.
+def apply_initial_window_bounds(window, maximized):
+    from System.Windows.Forms import Screen
+
+    # 창이 표시되기 전에 실제 모니터의 물리 픽셀과 작업 영역으로 한 번 더 맞춘다.
     form = window.native
+    area = Screen.FromControl(form).WorkingArea
     scale = form.DeviceDpi / 96
-    form.Size = type(form.Size)(round(window.initial_width * scale), round(window.initial_height * scale))
+    minimum = form.MinimumSize
+    form.MinimumSize = type(minimum)(min(minimum.Width, area.Width), min(minimum.Height, area.Height))
+    bounds = fit_window_bounds(area, round(window.initial_width * scale), round(window.initial_height * scale))
+    form.StartPosition = type(form.StartPosition).Manual
+    form.Bounds = type(form.Bounds)(*bounds)
     if maximized:
         form.WindowState = type(form.WindowState).Maximized
 
@@ -62,7 +74,7 @@ if __name__ == "__main__":
         "학급 편성", f"http://127.0.0.1:{http_server.server_port}/",
         frameless=True, easy_drag=False, **options,
     )
-    server.WINDOW.events.before_show += lambda window: apply_initial_window_size(window, maximized)
+    server.WINDOW.events.before_show += lambda window: apply_initial_window_bounds(window, maximized)
     server.WINDOW.events.closing += server.on_closing
     try:
         webview.start(icon=os.path.join(server.BASE, "static", "assets", "app.ico"))

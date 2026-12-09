@@ -1038,14 +1038,14 @@ button:not(:disabled):active, .nav-btn:active {
 /* ── 업데이트 안내 ── */
 .update-body { text-align: center; font-size: 0.84375rem; font-weight: 600; color: var(--text-main); line-height: 1.6; }
 #updMsg { white-space: pre-line; margin-top: 12px; font-size: 0.8125rem; font-weight: 700; color: var(--text-main); }
-#update-overlay .modal-box-styled { width: 36rem; }   /* 글자 크기와 함께 커져서 안내 문구가 한 줄을 유지 */
+.update-dialog { margin: auto; padding: 0; width: 36rem; color: var(--text-main); }
 .update-notes { text-align: left; background: var(--surface-bg); border: 1px solid var(--line-color); border-radius: var(--radius-md); padding: 12px 16px; }
 .update-notes[hidden] { display: none; }
 .update-notes h4 { font-size: 0.75rem; color: var(--text-sub); margin-bottom: 6px; }
 .update-notes li { margin-left: 16px; font-size: 0.8125rem; font-weight: 600; color: var(--text-main); line-height: 1.7; }
 .update-preview { margin-top: 10px; font-size: 0.6875rem; color: var(--text-faint); }
 .about-dialog { margin: auto; padding: 0; width: 400px; max-width: calc(100vw - 32px); border: 1px solid var(--line-dark); border-radius: var(--radius-lg); background: var(--card-bg); color: var(--text-main); box-shadow: var(--shadow-lg); overflow: hidden; }
-.about-dialog::backdrop { background: rgba(15,23,42,0.45); backdrop-filter: blur(4px); }
+.about-dialog::backdrop, .update-dialog::backdrop { background: rgba(15,23,42,0.45); backdrop-filter: blur(4px); }
 .about-hero { padding: 28px 24px 22px; text-align: center; background: var(--brand); color: white; }
 .about-logo { display: block; margin: 0 auto 12px; }
 .about-hero h2 { display: inline; font-size: 1.375rem; }
@@ -1053,6 +1053,9 @@ button:not(:disabled):active, .nav-btn:active {
 .about-hero p { margin-top: 14px; font-size: 0.9375rem; font-weight: 600; }
 .about-hero .about-contact { margin-top: 6px; font-size: 0.75rem; font-weight: 400; color: #CBD5E1; }
 .about-privacy { margin-top: 12px; padding: 0; border: 0; background: transparent; color: #CBD5E1; font: inherit; font-size: 0.75rem; text-decoration: underline; cursor: pointer; }
+.about-update { padding: 14px 24px; text-align: center; font-size: 0.8125rem; font-weight: 600; line-height: 1.6; }
+#aboutUpdateDetails { margin-top: 8px; }
+#aboutUpdateDetails[hidden] { display: none; }
 .update-vers { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 12px; font-size: 1.125rem; color: var(--text-faint); }
 .update-vers b { color: var(--brand); }
 .update-bar { height: 6px; margin-top: 16px; border-radius: 3px; background: var(--line-color); overflow: hidden; }

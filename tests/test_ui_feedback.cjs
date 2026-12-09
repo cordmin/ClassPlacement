@@ -5,6 +5,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const elements = new Map(), listeners = new Map(), notices = [], requests = [];
+let updateResponse = { status: 'latest' };
 function element(id) {
   if (!elements.has(id)) {
     const classes = new Set();
@@ -30,14 +31,16 @@ const context = vm.createContext({
   document: {
     getElementById: element,
     body: element('body'),
-    querySelector: () => null,
+    querySelector: selector => selector.includes('dialog[open]')
+      ? ['aboutDialog', 'updateDialog'].map(element).find(dialog => dialog.open) ?? null : null,
+    createElement: () => ({}),
     addEventListener(type, handler) {
       if (!listeners.has(type)) listeners.set(type, []);
       listeners.get(type).push(handler);
     },
   },
   toast: (...args) => notices.push(args),
-  api: async url => { requests.push(url); return { status: 'development' }; },
+  api: async url => { requests.push(url); return updateResponse; },
   HOMONYM_REASON: '동명이인',
   S: {
     classData: [['가상학생']], studentList: [{ 반: '1', 번호: '1', 이름: '가상학생' }],
@@ -80,10 +83,48 @@ for (const name of ['result.js', 'updates.js', 'board.js']) {
   assert.equal(notices.at(-1)[0], '다시 검사를 완료하였습니다');
 
   element('appVersion').textContent = 'v3.1.2';
+  context.openAbout();
+  const noticeCount = notices.length;
+  const checkingLatest = context.checkUpdate(true);
+  assert.equal(element('aboutCheckUpdate').disabled, true);
+  assert.match(element('aboutUpdateStatus').textContent, /확인하는 중/);
+  await checkingLatest;
+  assert.equal(element('aboutDialog').open, true);
+  assert.equal(element('aboutCheckUpdate').disabled, false);
+  assert.match(element('aboutUpdateStatus').textContent, /최신 버전/);
+  assert.equal(element('aboutUpdateDetails').hidden, true);
+
+  let resolveUpdate;
+  updateResponse = new Promise(resolve => { resolveUpdate = resolve; });
+  const requestCount = requests.length;
+  const automaticCheck = context.checkUpdate();
+  const manualCheck = context.checkUpdate(true);
+  resolveUpdate({ available: true, current: 'v3.1.2', version: 'v3.1.3', notes: ['새 기능'] });
+  await Promise.all([automaticCheck, manualCheck]);
+  assert.equal(requests.length, requestCount + 1, 'Overlapping checks share one request');
+  assert.equal(element('aboutDialog').open, true);
+  assert.equal(element('updateDialog').open, undefined);
+  assert.match(element('aboutUpdateStatus').textContent, /v3\.1\.3/);
+  assert.equal(element('aboutUpdateDetails').hidden, false);
+  element('aboutUpdateDetails').onclick();
+  assert.equal(element('updateDialog').open, true);
+  assert.equal(element('updTo').textContent, 'v3.1.3');
+  element('updateDialog').close();
+  assert.equal(element('aboutDialog').open, true);
+
+  updateResponse = { status: 'error' };
   await context.checkUpdate(true);
+  assert.match(element('aboutUpdateStatus').textContent, /인터넷 연결/);
+  assert.equal(element('aboutUpdateDetails').hidden, true);
+  assert.equal(notices.length, noticeCount, 'Manual update results stay in the dialog');
+
+  updateResponse = { status: 'development' };
+  await context.checkUpdate(true);
+  element('aboutUpdateDetails').onclick();
   assert.equal(element('updTo').textContent, '새 버전');
   assert.equal(element('updPreview').hidden, false);
   await element('updOk').onclick();
-  assert.deepEqual(requests, ['/api/update/check'], 'Preview must never call the install endpoint');
-  console.log('F1 display toggle, recheck, and development update preview: OK');
+  assert.ok(requests.every(url => url === '/api/update/check'), 'Preview must never call the install endpoint');
+  assert.equal(element('aboutDialog').open, true);
+  console.log('F1 display toggle, recheck, and in-dialog update checks: OK');
 })().catch(error => { console.error(error); process.exitCode = 1; });
