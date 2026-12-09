@@ -54,36 +54,34 @@ for (const name of ['result.js', 'updates.js', 'board.js']) {
 }
 
 (async () => {
-  function pressKey(key, repeat = false) {
-    let prevented = false;
-    for (const handle of listeners.get('keydown')) {
-      handle({ key, repeat, preventDefault() { prevented = true; } });
-    }
-    return prevented;
+  // 표시·정렬 고르기: 고른 표시는 body 클래스로, 고른 정렬은 판을 다시 그림
+  function option(dropId, v) {
+    const opt = { dataset: { v, label: `${v} 라벨` }, classList: { toggle() {} } };
+    const drop = { id: dropId, label: { textContent: '' }, classList: element(dropId).classList,
+      querySelectorAll: () => [opt], querySelector: () => drop.label };
+    opt.closest = () => drop;
+    return opt;
   }
-  const pressF1 = repeat => pressKey('F1', repeat);
-
-  assert.equal(pressF1(), false, 'F1 stays scoped to the manual board');
-  element('page-manual').classList.add('active');
-  assert.equal(pressF1(), true);
+  context.pickDrop(option('showDrop', 'score'));
   assert.equal(element('body').classList.contains('manual-show-scores'), true);
-  assert.equal(element('manualScoreHint').textContent, '그룹 표시');
-  assert.equal(pressF1(true), true, 'Holding F1 suppresses the browser shortcut without toggling back');
-  assert.equal(element('body').classList.contains('manual-show-scores'), true);
-  assert.equal(pressF1(), true);
+  context.pickDrop(option('showDrop', 'group'));
   assert.equal(element('body').classList.contains('manual-show-scores'), false);
-  assert.equal(element('manualScoreHint').textContent, '성적 표시');
 
   const drawn = [];
   context.renderBoard = classes => drawn.push(classes);   // 판 다시 그리기만 확인
-  assert.equal(pressKey('F2'), true);
-  assert.equal(element('manualSortHint').textContent, '번호순 정렬');
-  assert.deepEqual(drawn, [context.S.classData], 'F2 redraws the board in score order');
-  assert.equal(pressKey('F2', true), true);
-  assert.equal(drawn.length, 1, 'Holding F2 does not flip back and forth');
-  pressKey('F2');
-  assert.equal(element('manualSortHint').textContent, '성적순 정렬');
-  assert.equal(drawn.length, 2);
+  const sortOpt = option('sortDrop', 'gender');
+  element('sortDrop').classList.add('open');
+  context.pickDrop(sortOpt);
+  assert.deepEqual(drawn, [context.S.classData], 'Picking a sort redraws the board');
+  assert.equal(sortOpt.closest().label.textContent, 'gender 라벨');
+  assert.equal(element('sortDrop').classList.contains('open'), false, 'Picking closes the menu');
+
+  // 성적순은 높은 점수부터, 성별 성적순은 남학생 먼저 각각 성적순. 같은 점수면 번호순
+  const row = (idx, 성별, 성적) => ({ idx, st: { 성별, 성적 } });
+  const order = mode => context.orderRows([row(0, '여', 90), row(1, '남', 70), row(2, '남', 95), row(3, '여', 90), row(4, '남', 70)], mode).map(r => r.idx);
+  assert.deepEqual(order('num'), [0, 1, 2, 3, 4]);
+  assert.deepEqual(order('score'), [2, 0, 3, 1, 4]);
+  assert.deepEqual(order('gender'), [2, 1, 4, 0, 3]);
 
   context.runVerify();
   assert.equal(notices.length, 0, 'Entering the page should not show a recheck toast');
@@ -138,5 +136,5 @@ for (const name of ['result.js', 'updates.js', 'board.js']) {
   await element('updOk').onclick();
   assert.ok(requests.every(url => url === '/api/update/check'), 'Preview must never call the install endpoint');
   assert.equal(element('aboutDialog').open, true);
-  console.log('F1 display toggle, F2 sort toggle, recheck, and in-dialog update checks: OK');
+  console.log('Display/sort menus, gender score order, recheck, and in-dialog update checks: OK');
 })().catch(error => { console.error(error); process.exitCode = 1; });

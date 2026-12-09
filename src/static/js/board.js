@@ -5,7 +5,7 @@
 ═══════════════════════════════════════════════════════ */
 let _classGap = null;
 let _classDrag = null;
-let _sortByScore = false; // F2
+let _sortMode = "num"; // 정렬 고르기: num 번호순, score 성적순, gender 성별 성적순
 
 // 놓을 틈(0~학급 수)에 빈칸을 넣어 뒤쪽 반들이 비켜서게 함. 틈이 바뀔 때만 움직여서 떨리지 않음
 function setClassGap(gap) {
@@ -116,10 +116,11 @@ function renderBoard(classes) {
     hdr.addEventListener("mousedown", e => startClassDrag(e, card, i));
 
     const listEl = card.querySelector(`#cls-${ci}`);
-    // 번호는 이름순 자리. F2 성적순이면 성적 높은 순으로 줄만 바꾸고 번호는 학생에 그대로 붙어 감
+    // 성별 성적순: 남학생 칸, 여학생 칸을 따로 만들어 학생을 나눠 담음
+    const boxes = _sortMode === "gender" && ["m", "f"].map(g => listEl.appendChild(Object.assign(document.createElement("div"), { className: `gbox ${g}` })));
+    listEl.classList.toggle("split", !!boxes);
     const rows = names.sort().map((name, idx) => ({ name, idx, st: studentsByClassAndName.get(`${ci}반|${name}`)?.shift() }));
-    if (_sortByScore) rows.sort((a, b) => (Number(b.st?.성적) || 0) - (Number(a.st?.성적) || 0) || a.idx - b.idx);
-    rows.forEach(({ name, idx, st }) => {
+    orderRows(rows, _sortMode).forEach(({ name, idx, st }) => {
       let extraClass = "", badges = "", oKey = null;
       if (st) {
         oKey = `${st.기존반}|${st.기존번호}|${st.이름}`;
@@ -131,7 +132,7 @@ function renderBoard(classes) {
 
       const el = document.createElement("div");
       el.className = `class-student ${extraClass}`;
-      if (S.manualSelected?.name === name && S.manualSelected.fromClass === ci) el.classList.add("selected"); // F2로 다시 그려도 선택 유지
+      if (S.manualSelected?.name === name && S.manualSelected.fromClass === ci) el.classList.add("selected"); // 정렬을 바꿔 다시 그려도 선택 유지
       el.dataset.name = name;
       el.dataset.class = ci;
       el.innerHTML = `
@@ -159,28 +160,36 @@ function renderBoard(classes) {
       }
       el.addEventListener("mousedown", e => { clearGroupLit(); startStudentDrag(e, el, name, ci); });
       el.onclick = () => { if (!_stuJustDragged) onBoardClick(name, ci); };
-      listEl.appendChild(el);
+      (boxes ? boxes[st?.성별 === "여" ? 1 : 0] : listEl).appendChild(el);
     });
   });
   applySearch("boardInner", document.getElementById("manualSearch"));
 }
 
-// F1: 그룹 점 ↔ 성적 표시, F2: 번호순 ↔ 성적순 정렬 (둘 다 인쇄에 반영)
-document.addEventListener("keydown", e => {
-  if ((e.key !== "F1" && e.key !== "F2") || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey ||
-      !document.getElementById("page-manual").classList.contains("active") ||
-      document.querySelector(".modal-overlay-bg.show, dialog[open], #tour:not([hidden])")) return;
-  e.preventDefault();
-  if (e.repeat) return;
-  if (e.key === "F2") {
-    _sortByScore = !_sortByScore;
-    document.getElementById("manualSortHint").textContent = _sortByScore ? "번호순 정렬" : "성적순 정렬";
-    renderBoard(S.classData);
-    return;
-  }
-  const showScores = document.body.classList.toggle("manual-show-scores");
-  document.getElementById("manualScoreHint").textContent = showScores ? "그룹 표시" : "성적 표시";
-});
+// 번호는 이름순 자리. 성적순이면 성적 높은 순, 성별 성적순이면 남학생 먼저 각각 성적 높은 순. 번호는 학생에 그대로 붙어 감
+function orderRows(rows, mode) {
+  if (mode === "num") return rows;
+  const score = r => Number(r.st?.성적) || 0, girl = r => r.st?.성별 === "여";
+  return rows.sort((a, b) => (mode === "gender" && girl(a) - girl(b)) || score(b) - score(a) || a.idx - b.idx);
+}
+
+// 표시(그룹 점 / 성적)·정렬 고르기. 둘 다 인쇄에 반영
+const closeDrops = () => document.querySelectorAll(".vd.open").forEach(d => d.classList.remove("open"));
+function toggleDrop(btn) {
+  const d = btn.parentElement, open = !d.classList.contains("open");
+  closeDrops();
+  d.classList.toggle("open", open);
+}
+function pickDrop(opt) {
+  const d = opt.closest(".vd");
+  d.querySelectorAll(".vd-opt").forEach(o => o.classList.toggle("on", o === opt));
+  d.querySelector(".vd-value").textContent = opt.dataset.label;
+  d.classList.remove("open");
+  if (d.id === "showDrop") document.body.classList.toggle("manual-show-scores", opt.dataset.v === "score");
+  else { _sortMode = opt.dataset.v; renderBoard(S.classData); }
+}
+document.addEventListener("click", e => { if (!e.target.closest(".vd")) closeDrops(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeDrops(); });
 
 // 인쇄: 반 카드에 현재 그룹·성적 표시를 반영하고 검색 강조는 지운다.
 function printBoard() {
@@ -334,6 +343,7 @@ function closeUndoPanel() { document.getElementById("undoSplit").classList.remov
 function toggleUndoPanel(e) {
   e.stopPropagation();
   if (undoIsOpen()) { closeUndoPanel(); return; }
+  closeDrops();
   renderUndo(); // 'n분 전'을 새로 계산
   document.getElementById("undoSplit").classList.add("open");
 }

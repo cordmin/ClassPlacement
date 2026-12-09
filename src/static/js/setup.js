@@ -185,7 +185,7 @@ function applySearch(boardId, input, scroll) {
   board.querySelectorAll(".class-student").forEach(el => {
     const hit = !!q && el.querySelector(".student-num + span").textContent.includes(q);
     el.classList.toggle("search-hit", hit);
-    if (hit && !firsts.has(el.parentElement)) firsts.set(el.parentElement, el);
+    if (hit && !firsts.has(el.closest(".class-list"))) firsts.set(el.closest(".class-list"), el);
   });
   // 맨 앞 반을 마지막에 넘겨야 판이 그 반 쪽에 머묾
   if (scroll) [...firsts.values()].reverse().forEach(el => el.scrollIntoView({ block: "nearest", inline: "nearest" }));
