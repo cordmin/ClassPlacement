@@ -669,7 +669,7 @@ body.class-dragging, body.class-dragging * { cursor: grabbing !important; user-s
 .class-student:hover { background: var(--surface-bg); }
 .class-student.is-sep { background-color: var(--coral-pale); }
 .class-student.is-join { background-color: var(--teal-pale); }
-.student-num { font-size: 0.6875rem; color: var(--text-faint); min-width: 18px; }
+.student-num { font-size: 0.6875rem; min-width: 18px; }
 .class-student .student-name { font-weight: 500; white-space: nowrap; }
 .class-student:is(.is-sep, .is-homonym, .is-join) .student-name,
 :is(#setupBoard, #boardInner) .class-student:is(.selected, .search-hit) .student-name { font-weight: 700; }
