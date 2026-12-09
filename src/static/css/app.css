@@ -462,12 +462,13 @@ body {
 .vd-check { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; color: #FFFFFF; background: var(--brand); transform: scale(0); transition: transform 0.2s cubic-bezier(0.3, 1.5, 0.5, 1); }
 .vd-opt.on .vd-check { transform: scale(1); }
 .vd-sep { height: 1px; background: var(--line-color); margin: 4px 10px; }
-/* 성별 성적순: 반 카드 안을 남학생(파랑)·여학생(분홍) 두 칸으로 */
-#boardInner .class-list.split { padding: 6px; background: var(--surface-bg); display: flex; flex-direction: column; gap: 6px; }
-.gbox { flex-shrink: 0; background: var(--card-bg); border-radius: 10px; overflow: hidden; }
+/* 성별 성적순: 반 카드 안을 남학생·여학생 두 칸으로, 칸 위 테두리만 파랑·빨강 */
+/* 회색 바탕도 카드 아래 모서리처럼 둥글게 (안 그러면 모서리가 삐져나와 잘려 보임) */
+#boardInner .class-list.split { padding: 6px; background: var(--surface-bg); display: flex; flex-direction: column; gap: 6px; border-radius: 0 0 calc(var(--radius-lg) - 1px) calc(var(--radius-lg) - 1px); }
+.gbox { flex-shrink: 0; background: var(--card-bg); border: 1px solid var(--line-dark); border-radius: 10px; overflow: hidden; }
 .gbox:empty { display: none; }
-.gbox.m { border: 2px solid #1D4ED8; }
-.gbox.f { border: 2px solid #BE185D; }
+.gbox.m { border-top: 3px solid #1D4ED8; }
+.gbox.f { border-top: 3px solid #DC2626; }
 #boardInner .gbox .class-student { padding: 6px 9px; }
 .gbox .class-student:last-child { border-bottom: 0; }
 .group-drop.open .chevron { transform: rotate(180deg); }
@@ -1002,18 +1003,18 @@ body.class-dragging, body.class-dragging * { cursor: grabbing !important; user-s
 ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 3px; }
 ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
 
-/* 누르면 안쪽으로 들어가는 느낌 (안쪽 그림자 + 2px 내려감) */
-button, .nav-btn {
-  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.2s ease, box-shadow 0.2s ease;
+/* 누르면 1px만 살짝 내려감 (그림자 없음). 남색 버튼은 한 단계 진해짐 */
+button, .nav-btn, .undo-split {
+  transition: background 0.08s ease, color 0.18s ease, border-color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
 }
-button:not(:disabled):active, .nav-btn:active {
-  transform: translateY(2px);
-  box-shadow: inset 0 3px 6px rgba(0,0,0,0.45);
-}
-/* 밝은 버튼은 그림자를 옅게 */
-.btn-sm:not(.group-toggle):not(.btn-navy):active, .filter-btn:not(.active):active {
-  box-shadow: inset 0 3px 6px rgba(0,0,0,0.18);
-}
+button:not(:disabled):active, .nav-btn:active { transform: translateY(1px); }
+.btn-sm.group-toggle:not(:disabled):active, .btn-sm.btn-navy:not(:disabled):active { background: #0F172A; border-color: #0F172A; }
+.btn-sm.undo-more:not(:disabled):active { border-left-color: rgba(255,255,255,0.18); }
+.vd-trigger:active { background: var(--surface-bg); }
+/* 실행취소는 두 칸이 한 덩어리로 같이 내려가고, 드롭다운 안 항목은 색만 바뀜 */
+.undo-split button:active { transform: none; }
+.undo-split:has(button:not(:disabled):active) { transform: translateY(1px); }
+.vd-opt:not(:disabled):active { transform: none; background: var(--line-color); }
 
 /* 반별 성적 차이: 칸이 통째로 내려가지 않고, 누르는 동안 색만 살짝 진해짐 */
 .score-cards button:not(:disabled):active { transform: none; box-shadow: none; background: #E2E8F0; }
