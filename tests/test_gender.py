@@ -57,7 +57,7 @@ assert [ws.cell(r, 4).value for r in (2, 3)] == ["남성", "여성"]  # 결과 �
 ws = wb["전체(요약)"]
 assert [ws.cell(r, 3).value for r in (3, 4)] == ["가 (1)", "나 (2)"]
 assert [ws.cell(r, 4).value for r in (3, 4)] == [0, 91.25]
-assert ws.column_dimensions["D"].width == 7 and ws["D3"].fill.fgColor.rgb == "00FEF2F2"
+assert ws.column_dimensions["D"].width == 7 and ws["D3"].fill.fgColor.rgb == "00FECACA"
 assert ws["C3"].alignment.horizontal == "center" and all(s.sheet_view.showGridLines is not False for s in wb)   # 이름 가운데, 눈금선 보임
 ws = wb["통계"]                                                    # 인원 변동: 1반에 기존 1반·2반이 1명씩
 assert [ws.cell(12, c).value for c in (2, 3, 4, 5)] == ["1반", 1, 1, 2], [ws.cell(12, c).value for c in (2, 3, 4, 5)]

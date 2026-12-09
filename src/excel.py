@@ -197,8 +197,8 @@ def _write_board(ws, rows, num_classes, sep_data, join_data):
         _cell(ws, 2, c0, f"{i + 1}반", bold=True, color="FFFFFF", fill=NAVY, border=NO_BORDER)
         for r, st in enumerate(members, 3):
             colors = group_colors.get(key(st, "기존반", "기존번호"), [])
-            # 분리 빨강 > 동명 초록 > 통합 파랑 순으로 줄 바탕색 (화면과 같음)
-            fill = "FEF2F2" if "EF4444" in colors else "F0FDFA" if "22C55E" in colors else "EFF6FF" if colors else None
+            # 분리 빨강 > 동명 초록 > 통합 파랑 순으로 줄 바탕색. 화면보다 진한 색이라야 인쇄해도 보임
+            fill = "FECACA" if "EF4444" in colors else "BBF7D0" if "22C55E" in colors else "BFDBFE" if colors else None
             _cell(ws, r, c0, st["번호"], fill=fill)
             _cell(ws, r, c0 + 1, CellRichText(TextBlock(font(b=bool(colors), color=NAVY), st["이름"]),
                                              TextBlock(font(color=SUB), f" ({st['기존반']})")), fill=fill)

@@ -1110,5 +1110,7 @@ button:not(:disabled):active, .nav-btn:active {
   body:not(.manual-show-scores) #boardInner .student-score,
   .manual-show-scores #boardInner .setup-badges { display: none; }
   #boardInner .led { width: 6px; height: 6px; }
+  /* 화면용 옅은 바탕색은 종이에선 거의 안 보여서, 인쇄할 땐 한 단계 진하게 */
+  #boardInner { --coral-pale: #FECACA; --teal-pale: #BBF7D0; --blue-pale: #BFDBFE; }
   .old-ban { display: inline; color: var(--text-sub); font-weight: 500; }
 }
