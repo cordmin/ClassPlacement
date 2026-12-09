@@ -89,6 +89,12 @@ function renderBoard(classes) {
   clearGroupLit();
   // 기초 편성 작업 판과 같은 LED 등 (분리 빨강, 동명 초록, 통합 파랑)
   const { badges: leds, sepKeys, homonymKeys, labels, mates } = groupInfo();
+  const studentsByClassAndName = new Map();
+  for (const student of S.fullResult) {
+    const key = `${student.배정학급}|${student.이름}`;
+    if (!studentsByClassAndName.has(key)) studentsByClassAndName.set(key, []);
+    studentsByClassAndName.get(key).push(student);
+  }
 
   classes.forEach((names, i) => {
     const ci = i+1;
@@ -110,13 +116,13 @@ function renderBoard(classes) {
 
     const listEl = card.querySelector(`#cls-${ci}`);
     names.sort().forEach((name, idx) => {
-      const st = S.fullResult.find(r => r["이름"] === name && r["배정학급"] === `${ci}반`);
-      let extraClass = "", badge = "", oKey = null;
+      const st = studentsByClassAndName.get(`${ci}반|${name}`)?.shift();
+      let extraClass = "", badges = "", oKey = null;
       if (st) {
         oKey = `${st.기존반}|${st.기존번호}|${st.이름}`;
         if (leds[oKey]) {
           extraClass = sepKeys.has(oKey) ? "is-sep" : homonymKeys.has(oKey) ? "is-homonym" : "is-join";
-          badge = `<div class="setup-badges">${leds[oKey].join("")}</div>`;
+          badges = leds[oKey].join("");
         }
       }
 
@@ -127,10 +133,14 @@ function renderBoard(classes) {
       el.innerHTML = `
         <div style="display:flex; align-items:center; gap:8px;">
           <span class="student-num">${idx+1}</span>
-          <span style="font-weight:${badge ? '700' : '500'}">${name}</span>${st ? `<span class="old-ban">(${st.기존반})</span>` : ""}
+          <span class="student-name">${name}</span>${st ? `<span class="old-ban">(${st.기존반})</span>` : ""}
         </div>
-        ${badge}
+        <div class="student-detail">
+          <div class="setup-badges">${badges}</div>
+          <span class="student-score"></span>
+        </div>
       `;
+      el.querySelector(".student-score").textContent = st?.성적 ?? "—";
 
       if (oKey) {
         el.dataset.key = oKey;
@@ -151,7 +161,17 @@ function renderBoard(classes) {
   applySearch("boardInner", document.getElementById("manualSearch"));
 }
 
-// 인쇄: 반 카드만 한 장에 뽑음 (모양은 app.css 의 @media print). 검색 흐림은 지우고 뽑음
+document.addEventListener("keydown", e => {
+  if (e.key !== "F1" || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey ||
+      !document.getElementById("page-manual").classList.contains("active") ||
+      document.querySelector(".modal-overlay-bg.show, dialog[open], #tour:not([hidden])")) return;
+  e.preventDefault();
+  if (e.repeat) return;
+  const showScores = document.body.classList.toggle("manual-show-scores");
+  document.getElementById("manualScoreHint").textContent = showScores ? "그룹 표시" : "성적 표시";
+});
+
+// 인쇄: 반 카드에 현재 그룹·성적 표시를 반영하고 검색 강조는 지운다.
 function printBoard() {
   const input = document.getElementById("manualSearch");
   input.value = "";

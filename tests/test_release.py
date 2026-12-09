@@ -6,16 +6,46 @@ from pathlib import Path
 import re
 import sys
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
+import main
 import server
 import store
 import updater
 
 
 class ReleaseTests(unittest.TestCase):
+    def test_window_layout_restores_normal_size_and_maximized_state(self):
+        screen = SimpleNamespace(frame=SimpleNamespace(X=0, Y=0, Width=1920, Height=1040))
+        form = SimpleNamespace(WindowState='Normal', DeviceDpi=144,
+                               Size=SimpleNamespace(Width=2520, Height=1380),
+                               RestoreBounds=SimpleNamespace(Width=2490, Height=1350))
+        window = SimpleNamespace(native=form)
+        with tempfile.TemporaryDirectory() as root:
+            layout = os.path.join(root, 'window_layout.json')
+            with patch.object(main, 'WINDOW_LAYOUT', layout), \
+                    patch.object(main, 'webview', SimpleNamespace(screens=[screen])), \
+                    patch.multiple(server, WINDOW=window, WINDOW_LAYOUT=layout, ALLOW_CLOSE=True):
+                for state, maximized in [('Normal', False), ('Maximized', True), ('Minimized', False)]:
+                    with self.subTest(state=state):
+                        form.WindowState = state
+                        server.on_closing()
+                        options = main.window_options()
+                        size = (1680, 920) if state == 'Normal' else (1660, 900)
+                        self.assertEqual((options['width'], options['height']), size)
+                        self.assertEqual(options['min_size'], (1420, 800))
+                        self.assertEqual(options['maximized'], maximized)
+
+                store.write_json(layout, {'size': [3000, 1800]})
+                options = main.window_options()
+                self.assertEqual((options['width'], options['height']), (1920, 1040))
+                store.write_json(layout, {'size': [None, 500]})
+                options = main.window_options()
+                self.assertEqual((options['width'], options['height']), (1420, 800))
+
     def test_open_dialog_starts_at_example_workbook_folder(self):
         with patch('server.WINDOW') as window:
             window.create_file_dialog.return_value = None

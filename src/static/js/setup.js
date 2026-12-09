@@ -233,7 +233,7 @@ function renderSetupBoard() {
       el.innerHTML = `
         <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
           <span class="student-num">${s["번호"]}</span>
-          <span style="font-weight:${b ? 700 : 500}; white-space:nowrap;">${s["이름"]}</span>
+          <span class="student-name">${s["이름"]}</span>
         </div>
         <div class="setup-badges">${(b || []).join("")}</div>
       `;

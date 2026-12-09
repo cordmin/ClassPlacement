@@ -22,6 +22,7 @@ CONFIG_JOIN    = os.path.join(DATA_DIR, "join_config.json")
 CONFIG_STUDENT = os.path.join(DATA_DIR, "student_cache.json")
 CONFIG_ASSIGN  = os.path.join(DATA_DIR, "assign_result_cache.json")
 SETTINGS       = os.path.join(DATA_DIR, "settings.json")   # 화면 설정 (가이드 투어 다시 보지 않기 등)
+WINDOW_LAYOUT  = os.path.join(DATA_DIR, "window_layout.json")
 
 EMPTY_STATE = {
     "file_path":   None,

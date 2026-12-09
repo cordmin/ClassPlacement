@@ -44,9 +44,9 @@ except ValueError as e:
     assert "'성적' 칸이 없습니다" in str(e), e
 
 out = os.path.join(d, "결과.xlsx")
-excel.write_result(out, [{"배정학급": "1반", "번호": 1, "이름": "가", "성별": "남", "성적": 1, "기존반": "1", "기존번호": "1"},
-                         {"배정학급": "1반", "번호": 2, "이름": "나", "성별": "여", "성적": 2, "기존반": "2", "기존번호": "2"}],
-                   [{"학급": "1반", "총원": 2, "남": 1, "여": 1, "평균": 1.5}], 1,
+excel.write_result(out, [{"배정학급": "1반", "번호": 1, "이름": "가", "성별": "남", "성적": 0, "기존반": "1", "기존번호": "1"},
+                         {"배정학급": "1반", "번호": 2, "이름": "나", "성별": "여", "성적": 91.25, "기존반": "2", "기존번호": "2"}],
+                   [{"학급": "1반", "총원": 2, "남": 1, "여": 1, "평균": 45.6}], 1,
                    [{"반": 1, "번호": 1, "이름": "가", "그룹": "1", "분리사유": "다툼"}], [])
 wb = openpyxl.load_workbook(out)
 assert wb.sheetnames == ["통계", "전체(요약)", "전체(업로드용)", "1반"], wb.sheetnames
@@ -54,8 +54,10 @@ assert wb["통계"]["A1"].value is None and wb["전체(요약)"]["A1"].value is 
 ws = wb["전체(업로드용)"]                                          # 업로드용·반별은 A1 부터
 assert ws["A1"].value == "배정학급" and wb["1반"]["A1"].value == "배정학급" and ws["C2"].alignment.horizontal == "center"
 assert [ws.cell(r, 4).value for r in (2, 3)] == ["남성", "여성"]  # 결과 엑셀도 양식과 같은 표기
-ws = wb["전체(요약)"]                                              # 인쇄 모양: 이름 (기존반), 분리 그룹 점
-assert [ws.cell(r, 3).value for r in (3, 4)] == ["가 (1)", "나 (2)"] and ws["D3"].value == "●" and ws["D4"].value is None
+ws = wb["전체(요약)"]
+assert [ws.cell(r, 3).value for r in (3, 4)] == ["가 (1)", "나 (2)"]
+assert [ws.cell(r, 4).value for r in (3, 4)] == [0, 91.25]
+assert ws.column_dimensions["D"].width == 7 and ws["D3"].fill.fgColor.rgb == "00FEF2F2"
 assert ws["C3"].alignment.horizontal == "center" and all(s.sheet_view.showGridLines is not False for s in wb)   # 이름 가운데, 눈금선 보임
 ws = wb["통계"]                                                    # 인원 변동: 1반에 기존 1반·2반이 1명씩
 assert [ws.cell(12, c).value for c in (2, 3, 4, 5)] == ["1반", 1, 1, 2], [ws.cell(12, c).value for c in (2, 3, 4, 5)]

@@ -15,7 +15,8 @@ import excel
 import updater
 from engine import (HOMONYM_REASON, assign, assign_problem, broken_rules, build_result, match_student, push_history, same_student,
                     student_frame, sync_homonym_groups)
-from store import DATA_DIR, EMPTY_STATE, SETTINGS, STATE, load_configs, read_json, reset_configs, save_configs, write_json
+from store import (DATA_DIR, EMPTY_STATE, SETTINGS, STATE, WINDOW_LAYOUT,
+                   load_configs, read_json, reset_configs, save_configs, write_json)
 
 BASE = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
 app = Flask(__name__, static_folder=os.path.join(BASE, "static"), static_url_path="")
@@ -329,10 +330,25 @@ def quit_app():
 def on_closing():
     """Alt+F4·작업 표시줄 닫기: 바로 닫지 않고 화면의 저장 확인 창으로 넘긴다."""
     if ALLOW_CLOSE:
+        try:
+            save_window_layout()
+        except OSError as e:
+            print(f"창 크기 저장 예외: {e}")
         return
     # 닫기 이벤트 안에서 JS 응답을 기다리면 화면이 멈추므로 따로 실행
     threading.Thread(target=lambda: WINDOW.evaluate_js("winClose(); true"), daemon=True).start()
     return False
+
+
+def save_window_layout():
+    form = WINDOW.native
+    state = str(form.WindowState)
+    bounds = form.Size if state == "Normal" else form.RestoreBounds
+    # WinForms의 크기는 물리 픽셀이고 pywebview의 시작 크기는 논리 픽셀이다.
+    scale = form.DeviceDpi / 96
+    width, height = round(bounds.Width / scale), round(bounds.Height / scale)
+    if width > 0 and height > 0:
+        write_json(WINDOW_LAYOUT, {"size": [width, height], "maximized": state == "Maximized"})
 
 
 @app.route("/api/close_state")
@@ -345,8 +361,10 @@ def api_window(action):
     if action == "minimize":
         WINDOW.minimize()
     elif action == "toggle_maximize":
-        WINDOW._maximized = not getattr(WINDOW, "_maximized", False)
-        WINDOW.maximize() if WINDOW._maximized else WINDOW.restore()
+        if str(WINDOW.native.WindowState) == "Maximized":
+            WINDOW.restore()
+        else:
+            WINDOW.maximize()
     elif action == "close":
         quit_app()
     elif action == "get_bounds":
@@ -355,7 +373,6 @@ def api_window(action):
         b = request.json
         WINDOW.move(max(-50, int(b["x"])), max(0, int(b["y"])))
         WINDOW.resize(int(b["w"]), int(b["h"]))
-        WINDOW._maximized = False
     return jsonify({"ok": True})
 
 

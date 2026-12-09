@@ -182,29 +182,28 @@ def _write_stats(ws, stats, rows):
 
 
 def _write_board(ws, rows, num_classes, sep_data, join_data):
-    """전체(요약): 수동 학급 편성의 인쇄 모양처럼 반을 옆으로 나란히. 이름 옆 (기존반), 그룹 점과 바탕색도 같게"""
+    """전체(요약): 반을 옆으로 나란히 배치하고 번호, 이름 (기존반), 성적을 표시한다."""
     key = lambda s, ban, num: f"{s[ban]}|{s[num]}|{s['이름']}"   # 화면의 _makeKey 와 같은 학생 표시
-    leds = {}
+    group_colors = {}
     for s in sep_data:
-        leds.setdefault(key(s, "반", "번호"), []).append("22C55E" if s.get("분리사유") == HOMONYM_REASON else "EF4444")
+        group_colors.setdefault(key(s, "반", "번호"), []).append("22C55E" if s.get("분리사유") == HOMONYM_REASON else "EF4444")
     for s in join_data:
-        leds.setdefault(key(s, "반", "번호"), []).append("3B82F6")
+        group_colors.setdefault(key(s, "반", "번호"), []).append("3B82F6")
     font = lambda **kw: InlineFont(rFont="맑은 고딕", sz=10, **kw)
     for i in range(num_classes):
-        c0 = i * 4 + 2   # B열부터 반마다 번호 · 이름 (기존반) · 그룹 점 · 빈 칸
+        c0 = i * 4 + 2   # B열부터 반마다 번호 · 이름 (기존반) · 성적 · 빈 칸
         members = [r for r in rows if r["배정학급"] == f"{i + 1}반"]
         ws.merge_cells(start_row=2, start_column=c0, end_row=2, end_column=c0 + 2)
         _cell(ws, 2, c0, f"{i + 1}반", bold=True, color="FFFFFF", fill=NAVY, border=NO_BORDER)
         for r, st in enumerate(members, 3):
-            dots = leds.get(key(st, "기존반", "기존번호"), [])
+            colors = group_colors.get(key(st, "기존반", "기존번호"), [])
             # 분리 빨강 > 동명 초록 > 통합 파랑 순으로 줄 바탕색 (화면과 같음)
-            fill = "FEF2F2" if "EF4444" in dots else "F0FDFA" if "22C55E" in dots else "EFF6FF" if dots else None
+            fill = "FEF2F2" if "EF4444" in colors else "F0FDFA" if "22C55E" in colors else "EFF6FF" if colors else None
             _cell(ws, r, c0, st["번호"], fill=fill)
-            _cell(ws, r, c0 + 1, CellRichText(TextBlock(font(b=bool(dots), color=NAVY), st["이름"]),
+            _cell(ws, r, c0 + 1, CellRichText(TextBlock(font(b=bool(colors), color=NAVY), st["이름"]),
                                              TextBlock(font(color=SUB), f" ({st['기존반']})")), fill=fill)
-            _cell(ws, r, c0 + 2, CellRichText(*[TextBlock(InlineFont(sz=8, color=d), "●") for d in dots]) if dots else None,
-                  fill=fill, align=RIGHT)
-        for c, w in zip(range(c0, c0 + 4), (3.5, 10, 10, 1)):   # 그룹 점 칸: 점 7개까지 한 줄
+            _cell(ws, r, c0 + 2, st["성적"], fill=fill, align=RIGHT)
+        for c, w in zip(range(c0, c0 + 4), (3.5, 10, 7, 1)):
             ws.column_dimensions[get_column_letter(c)].width = w
     ws.row_dimensions[2].height = 26
     for r in range(3, ws.max_row + 1):
