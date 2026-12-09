@@ -99,7 +99,6 @@ def _style_sheet(ws, cols, rows, hdr_color):
 
 # ── 통계·전체(요약) 시트: 프로그램 화면과 같은 색 ──
 NAVY, SUB, HEAD_BG, ZERO_BG = "1E293B", "4A5565", "F8FAFC", "F1F5F9"
-RIGHT = Alignment(horizontal="right", vertical="center")
 GRID = Border(*[Side(style="thin", color="94A3B8")] * 4)   # 엑셀 눈금선보다 진하게
 NO_BORDER = Border()
 
@@ -202,7 +201,7 @@ def _write_board(ws, rows, num_classes, sep_data, join_data):
             _cell(ws, r, c0, st["번호"], fill=fill)
             _cell(ws, r, c0 + 1, CellRichText(TextBlock(font(b=bool(colors), color=NAVY), st["이름"]),
                                              TextBlock(font(color=SUB), f" ({st['기존반']})")), fill=fill)
-            _cell(ws, r, c0 + 2, st["성적"], fill=fill, align=RIGHT)
+            _cell(ws, r, c0 + 2, st["성적"], fill=fill)
         for c, w in zip(range(c0, c0 + 4), (3.5, 10, 7, 1)):
             ws.column_dimensions[get_column_letter(c)].width = w
     ws.row_dimensions[2].height = 26
