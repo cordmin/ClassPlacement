@@ -54,13 +54,14 @@ for (const name of ['result.js', 'updates.js', 'board.js']) {
 }
 
 (async () => {
-  function pressF1(repeat = false) {
+  function pressKey(key, repeat = false) {
     let prevented = false;
     for (const handle of listeners.get('keydown')) {
-      handle({ key: 'F1', repeat, preventDefault() { prevented = true; } });
+      handle({ key, repeat, preventDefault() { prevented = true; } });
     }
     return prevented;
   }
+  const pressF1 = repeat => pressKey('F1', repeat);
 
   assert.equal(pressF1(), false, 'F1 stays scoped to the manual board');
   element('page-manual').classList.add('active');
@@ -72,6 +73,17 @@ for (const name of ['result.js', 'updates.js', 'board.js']) {
   assert.equal(pressF1(), true);
   assert.equal(element('body').classList.contains('manual-show-scores'), false);
   assert.equal(element('manualScoreHint').textContent, '성적 표시');
+
+  const drawn = [];
+  context.renderBoard = classes => drawn.push(classes);   // 판 다시 그리기만 확인
+  assert.equal(pressKey('F2'), true);
+  assert.equal(element('manualSortHint').textContent, '번호순 정렬');
+  assert.deepEqual(drawn, [context.S.classData], 'F2 redraws the board in score order');
+  assert.equal(pressKey('F2', true), true);
+  assert.equal(drawn.length, 1, 'Holding F2 does not flip back and forth');
+  pressKey('F2');
+  assert.equal(element('manualSortHint').textContent, '성적순 정렬');
+  assert.equal(drawn.length, 2);
 
   context.runVerify();
   assert.equal(notices.length, 0, 'Entering the page should not show a recheck toast');
@@ -126,5 +138,5 @@ for (const name of ['result.js', 'updates.js', 'board.js']) {
   await element('updOk').onclick();
   assert.ok(requests.every(url => url === '/api/update/check'), 'Preview must never call the install endpoint');
   assert.equal(element('aboutDialog').open, true);
-  console.log('F1 display toggle, recheck, and in-dialog update checks: OK');
+  console.log('F1 display toggle, F2 sort toggle, recheck, and in-dialog update checks: OK');
 })().catch(error => { console.error(error); process.exitCode = 1; });

@@ -445,7 +445,7 @@ body {
 .usage-hint b { color: var(--text-main); }
 .usage-hint .hint-sep { width: 1px; height: 16px; background: var(--line-dark); }
 .hint-key text { text-anchor: middle; font: 800 10px sans-serif; fill: #1E293B; }
-.hint-key-f1 text { font-size: 12px; }
+.hint-key-fn text { font-size: 12px; }
 .group-drop.open .chevron { transform: rotate(180deg); }
 /* 되돌리기 + 이동 기록 */
 .undo-split { position: relative; display: flex; }

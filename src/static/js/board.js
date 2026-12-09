@@ -5,6 +5,7 @@
 ═══════════════════════════════════════════════════════ */
 let _classGap = null;
 let _classDrag = null;
+let _sortByScore = false; // F2
 
 // 놓을 틈(0~학급 수)에 빈칸을 넣어 뒤쪽 반들이 비켜서게 함. 틈이 바뀔 때만 움직여서 떨리지 않음
 function setClassGap(gap) {
@@ -115,8 +116,10 @@ function renderBoard(classes) {
     hdr.addEventListener("mousedown", e => startClassDrag(e, card, i));
 
     const listEl = card.querySelector(`#cls-${ci}`);
-    names.sort().forEach((name, idx) => {
-      const st = studentsByClassAndName.get(`${ci}반|${name}`)?.shift();
+    // 번호는 이름순 자리. F2 성적순이면 성적 높은 순으로 줄만 바꾸고 번호는 학생에 그대로 붙어 감
+    const rows = names.sort().map((name, idx) => ({ name, idx, st: studentsByClassAndName.get(`${ci}반|${name}`)?.shift() }));
+    if (_sortByScore) rows.sort((a, b) => (Number(b.st?.성적) || 0) - (Number(a.st?.성적) || 0) || a.idx - b.idx);
+    rows.forEach(({ name, idx, st }) => {
       let extraClass = "", badges = "", oKey = null;
       if (st) {
         oKey = `${st.기존반}|${st.기존번호}|${st.이름}`;
@@ -128,6 +131,7 @@ function renderBoard(classes) {
 
       const el = document.createElement("div");
       el.className = `class-student ${extraClass}`;
+      if (S.manualSelected?.name === name && S.manualSelected.fromClass === ci) el.classList.add("selected"); // F2로 다시 그려도 선택 유지
       el.dataset.name = name;
       el.dataset.class = ci;
       el.innerHTML = `
@@ -161,12 +165,19 @@ function renderBoard(classes) {
   applySearch("boardInner", document.getElementById("manualSearch"));
 }
 
+// F1: 그룹 점 ↔ 성적 표시, F2: 번호순 ↔ 성적순 정렬 (둘 다 인쇄에 반영)
 document.addEventListener("keydown", e => {
-  if (e.key !== "F1" || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey ||
+  if ((e.key !== "F1" && e.key !== "F2") || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey ||
       !document.getElementById("page-manual").classList.contains("active") ||
       document.querySelector(".modal-overlay-bg.show, dialog[open], #tour:not([hidden])")) return;
   e.preventDefault();
   if (e.repeat) return;
+  if (e.key === "F2") {
+    _sortByScore = !_sortByScore;
+    document.getElementById("manualSortHint").textContent = _sortByScore ? "번호순 정렬" : "성적순 정렬";
+    renderBoard(S.classData);
+    return;
+  }
   const showScores = document.body.classList.toggle("manual-show-scores");
   document.getElementById("manualScoreHint").textContent = showScores ? "그룹 표시" : "성적 표시";
 });
