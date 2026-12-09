@@ -49,6 +49,16 @@ const context = vm.createContext({
     sepData: [], joinData: [], scoreGap: 5,
   },
 });
+// 화면 스크립트는 전역을 같이 써서, 같은 이름의 함수를 두 번 만들면 뒤에 읽힌 것이 앞의 것을 덮어씀
+// (수동 편성 메뉴의 toggleDrop 이 기초 편성 그룹 드롭다운을 멈췄던 일)
+const jsDir = path.join(__dirname, '../src/static/js'), owners = new Map();
+for (const file of fs.readdirSync(jsDir).filter(f => f.endsWith('.js'))) {
+  for (const [, fn] of fs.readFileSync(path.join(jsDir, file), 'utf8').matchAll(/^(?:async\s+)?function\s+(\w+)/gm)) {
+    assert.ok(!owners.has(fn), `${fn}() is defined in both ${owners.get(fn)} and ${file}`);
+    owners.set(fn, file);
+  }
+}
+
 for (const name of ['result.js', 'updates.js', 'board.js']) {
   vm.runInContext(fs.readFileSync(path.join(__dirname, '../src/static/js', name), 'utf8'), context);
 }
@@ -62,16 +72,16 @@ for (const name of ['result.js', 'updates.js', 'board.js']) {
     opt.closest = () => drop;
     return opt;
   }
-  context.pickDrop(option('showDrop', 'score'));
+  context.pickBoardMenu(option('showDrop', 'score'));
   assert.equal(element('body').classList.contains('manual-show-scores'), true);
-  context.pickDrop(option('showDrop', 'group'));
+  context.pickBoardMenu(option('showDrop', 'group'));
   assert.equal(element('body').classList.contains('manual-show-scores'), false);
 
   const drawn = [];
   context.renderBoard = classes => drawn.push(classes);   // 판 다시 그리기만 확인
   const sortOpt = option('sortDrop', 'gender');
   element('sortDrop').classList.add('open');
-  context.pickDrop(sortOpt);
+  context.pickBoardMenu(sortOpt);
   assert.deepEqual(drawn, [context.S.classData], 'Picking a sort redraws the board');
   assert.equal(sortOpt.closest().label.textContent, 'gender 라벨');
   assert.equal(element('sortDrop').classList.contains('open'), false, 'Picking closes the menu');

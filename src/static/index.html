@@ -221,19 +221,19 @@
           </div>
           <!-- 표시·정렬 고르기 (인쇄에도 반영) -->
           <div class="vd" id="showDrop">
-            <button type="button" class="vd-trigger" onclick="toggleDrop(this)"><span class="vd-value">그룹 표시</span><svg class="vd-chev" width="14" height="14"><use href="#i-chevron-down"/></svg></button>
+            <button type="button" class="vd-trigger" onclick="toggleBoardMenu(this)"><span class="vd-value">그룹 표시</span><svg class="vd-chev" width="14" height="14"><use href="#i-chevron-down"/></svg></button>
             <div class="vd-panel">
-              <button type="button" class="vd-opt on" data-v="group" data-label="그룹 표시" onclick="pickDrop(this)"><span><b>그룹</b><small>분리·통합·동명 그룹 표시</small></span><span class="vd-check"><svg width="11" height="11"><use href="#i-check"/></svg></span></button>
-              <button type="button" class="vd-opt" data-v="score" data-label="성적 표시" onclick="pickDrop(this)"><span><b>성적</b><small>학생들의 성적 표시</small></span><span class="vd-check"><svg width="11" height="11"><use href="#i-check"/></svg></span></button>
+              <button type="button" class="vd-opt on" data-v="group" data-label="그룹 표시" onclick="pickBoardMenu(this)"><span><b>그룹</b><small>분리·통합·동명 그룹 표시</small></span><span class="vd-check"><svg width="11" height="11"><use href="#i-check"/></svg></span></button>
+              <button type="button" class="vd-opt" data-v="score" data-label="성적 표시" onclick="pickBoardMenu(this)"><span><b>성적</b><small>학생들의 성적 표시</small></span><span class="vd-check"><svg width="11" height="11"><use href="#i-check"/></svg></span></button>
             </div>
           </div>
           <div class="vd" id="sortDrop">
-            <button type="button" class="vd-trigger" onclick="toggleDrop(this)"><span class="vd-value">번호순 정렬</span><svg class="vd-chev" width="14" height="14"><use href="#i-chevron-down"/></svg></button>
+            <button type="button" class="vd-trigger" onclick="toggleBoardMenu(this)"><span class="vd-value">번호순 정렬</span><svg class="vd-chev" width="14" height="14"><use href="#i-chevron-down"/></svg></button>
             <div class="vd-panel">
-              <button type="button" class="vd-opt on" data-v="num" data-label="번호순 정렬" onclick="pickDrop(this)"><span><b>번호순</b><small>가나다 번호 차례대로</small></span><span class="vd-check"><svg width="11" height="11"><use href="#i-check"/></svg></span></button>
-              <button type="button" class="vd-opt" data-v="score" data-label="성적순 정렬" onclick="pickDrop(this)"><span><b>성적순</b><small>성적 높은 학생부터</small></span><span class="vd-check"><svg width="11" height="11"><use href="#i-check"/></svg></span></button>
+              <button type="button" class="vd-opt on" data-v="num" data-label="번호순 정렬" onclick="pickBoardMenu(this)"><span><b>번호순</b><small>가나다 번호 차례대로</small></span><span class="vd-check"><svg width="11" height="11"><use href="#i-check"/></svg></span></button>
+              <button type="button" class="vd-opt" data-v="score" data-label="성적순 정렬" onclick="pickBoardMenu(this)"><span><b>성적순</b><small>성적 높은 학생부터</small></span><span class="vd-check"><svg width="11" height="11"><use href="#i-check"/></svg></span></button>
               <div class="vd-sep"></div>
-              <button type="button" class="vd-opt" data-v="gender" data-label="성별 성적순 정렬" onclick="pickDrop(this)"><span><b>성별 성적순</b><small>남학생 위·여학생 아래, 각각 성적순</small></span><span class="vd-check"><svg width="11" height="11"><use href="#i-check"/></svg></span></button>
+              <button type="button" class="vd-opt" data-v="gender" data-label="성별 성적순 정렬" onclick="pickBoardMenu(this)"><span><b>성별 성적순</b><small>남학생 위·여학생 아래, 각각 성적순</small></span><span class="vd-check"><svg width="11" height="11"><use href="#i-check"/></svg></span></button>
             </div>
           </div>
           <label class="search-box"><svg width="15" height="15"><use href="#i-search"/></svg><input type="search" id="manualSearch" placeholder="검색" aria-label="학생 이름 검색" oninput="applySearch('boardInner', this, true)"></label>

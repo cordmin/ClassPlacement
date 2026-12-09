@@ -174,13 +174,13 @@ function orderRows(rows, mode) {
 }
 
 // 표시(그룹 점 / 성적)·정렬 고르기. 둘 다 인쇄에 반영
-const closeDrops = () => document.querySelectorAll(".vd.open").forEach(d => d.classList.remove("open"));
-function toggleDrop(btn) {
+const closeBoardMenus = () => document.querySelectorAll(".vd.open").forEach(d => d.classList.remove("open"));
+function toggleBoardMenu(btn) {
   const d = btn.parentElement, open = !d.classList.contains("open");
-  closeDrops();
+  closeBoardMenus();
   d.classList.toggle("open", open);
 }
-function pickDrop(opt) {
+function pickBoardMenu(opt) {
   const d = opt.closest(".vd");
   d.querySelectorAll(".vd-opt").forEach(o => o.classList.toggle("on", o === opt));
   d.querySelector(".vd-value").textContent = opt.dataset.label;
@@ -188,8 +188,8 @@ function pickDrop(opt) {
   if (d.id === "showDrop") document.body.classList.toggle("manual-show-scores", opt.dataset.v === "score");
   else { _sortMode = opt.dataset.v; renderBoard(S.classData); }
 }
-document.addEventListener("click", e => { if (!e.target.closest(".vd")) closeDrops(); });
-document.addEventListener("keydown", e => { if (e.key === "Escape") closeDrops(); });
+document.addEventListener("click", e => { if (!e.target.closest(".vd")) closeBoardMenus(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeBoardMenus(); });
 
 // 인쇄: 반 카드에 현재 그룹·성적 표시를 반영하고 검색 강조는 지운다.
 function printBoard() {
@@ -343,7 +343,7 @@ function closeUndoPanel() { document.getElementById("undoSplit").classList.remov
 function toggleUndoPanel(e) {
   e.stopPropagation();
   if (undoIsOpen()) { closeUndoPanel(); return; }
-  closeDrops();
+  closeBoardMenus();
   renderUndo(); // 'n분 전'을 새로 계산
   document.getElementById("undoSplit").classList.add("open");
 }
