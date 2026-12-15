@@ -18,7 +18,7 @@ def text(node):
 
 
 def table(node):
-    widths_by_count = {3: [1350, 2350, 2000], 4: [1000, 1450, 1650, 1600], 5: [1500, 650, 1000, 650, 1900]}
+    widths_by_count = {3: [1350, 2350, 2000], 4: [1000, 1450, 1650, 1600], 5: [1250, 1450, 1000, 1000, 1000]}
     for row in node.findall(".//tr"):
         widths = widths_by_count[len(row)]
         yield r"\trowd\trgaph80\trleft0"
@@ -30,7 +30,7 @@ def table(node):
         for cell in row:
             value = escape(text(cell))
             if cell.tag == "th":
-                value = r"\b " + value + r"\b0 "
+                value = r"\qc\b " + value + r"\b0 "
             yield r"\pard\intbl\sa40 " + value + r"\cell "
         yield r"\row" + "\n"
     yield r"\pard\par" + "\n"

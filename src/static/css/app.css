@@ -298,7 +298,7 @@ body {
 .privacy-rendered .table { margin-bottom: 12px; overflow-x: auto; }
 .privacy-rendered table { width: 100%; min-width: 500px; border-collapse: collapse; }
 .privacy-rendered th, .privacy-rendered td { padding: 7px 9px; border: 1px solid var(--line-dark); text-align: left; vertical-align: top; }
-.privacy-rendered th { background: var(--surface-bg); }
+.privacy-rendered th { background: var(--surface-bg); text-align: center; }
 .privacy-rendered .basis { color: var(--text-muted, #475569); font-size: 0.75rem; }
 .privacy-foot { padding: 12px 24px; border-top: 1px solid var(--line-dark); text-align: right; flex-shrink: 0; }
 
