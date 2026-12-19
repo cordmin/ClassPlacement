@@ -1,47 +1,66 @@
+<div align="center">
+
+<img src="assets/banner.png" alt="초·중학교 학급편성" width="560">
+
 # 학급 편성
 
-엑셀 학생 명단으로 중학교 새 학급을 편성하는 Windows 프로그램입니다. 반별 인원, 성별, 성적을 고려하고 같은 반이나 다른 반에 배정할 학생을 지정할 수 있습니다.
+**반 편성, 이제 엑셀과 밤샘은 그만**<br>
+성별·성적·교우 관계를 고루 맞춰 새 학급을 나누는 Windows 프로그램
 
-**[Windows 설치 파일 받기](https://github.com/cordmin/ClassPlacement/releases/latest/download/ClassPlacementSetup.exe)**
+[![최신 버전](https://img.shields.io/github/v/release/cordmin/ClassPlacement?label=%EC%B5%9C%EC%8B%A0%20%EB%B2%84%EC%A0%84&style=flat-square&color=1f2328&labelColor=1f2328)](https://github.com/cordmin/ClassPlacement/releases/latest) [![다운로드](https://img.shields.io/github/downloads/cordmin/ClassPlacement/total?label=%EB%8B%A4%EC%9A%B4%EB%A1%9C%EB%93%9C&style=flat-square&color=1f2328&labelColor=1f2328)](https://github.com/cordmin/ClassPlacement/releases) ![Windows](https://img.shields.io/badge/Windows-1f2328?style=flat-square&logo=windows&logoColor=white) [![오픈소스 라이선스](https://img.shields.io/badge/%EC%98%A4%ED%94%88%EC%86%8C%EC%8A%A4_%EB%9D%BC%EC%9D%B4%EC%84%A0%EC%8A%A4-1f2328?style=flat-square)](src/static/licenses.txt)
 
-내려받은 `ClassPlacementSetup.exe`를 열고 설치 안내를 따르세요. 프로그램 위쪽의 **?** 버튼을 누르면 화면에서 사용 순서를 볼 수 있습니다.
+### [최신 버전 내려받기 &rarr;](https://github.com/cordmin/ClassPlacement/releases/latest)
 
-## 처음 편성하는 순서
+</div>
 
-| 화면 | 할 일 |
-| --- | --- |
-| 1. 기초 편성 작업 | **명단 양식**을 내려받습니다. 엑셀에 반, 번호, 이름, 성별, 성적을 적어 저장한 뒤 **명단 불러오기**를 누릅니다. |
-| 2. 자동 학급 편성 | 새로 만들 학급 수를 정하고 **편성 시작**을 누릅니다. |
-| 3. 수동 학급 편성 | 배정을 바꾸려면 학생 이름을 옮길 반으로 끌어다 놓습니다. 옮기기 전으로 돌아가려면 **실행취소**를 누릅니다. |
-| 4. 학급 편성 검증 | 반별 인원, 성별, 성적 균형과 그룹 조건을 확인합니다. 결과를 조정했다면 **다시 검사하기**를 누릅니다. |
-| 5. 학급 편성 결과 | **편성 결과 내려받기**를 눌러 엑셀로 저장합니다. **전체(요약)** 시트에서 반별 명단과 성적을 볼 수 있습니다. |
+<br>
 
-## 같은 반이나 다른 반으로 지정하기
+<p align="center">
+  <img src="assets/screenshot-manual.png" alt="자동 편성이 끝난 9개 반을 그룹 표시와 함께 보여 주는 수동 학급 편성 화면 (예시 명단)" width="100%">
+</p>
 
-자동 편성을 시작하기 전에 **기초 편성 작업**에서 학생 이름을 하나씩 클릭해 선택하세요. 고른 학생 위에서 마우스 오른쪽 버튼을 누르면 그룹을 추가할 수 있습니다.
+## 주요 기능
 
-| 그룹 | 어떻게 배정하나요? |
-| --- | --- |
-| 통합 그룹 | 선택한 학생을 **같은 반**에 배정합니다. |
-| 분리 그룹 | 선택한 학생을 **서로 다른 반**에 배정합니다. |
-| 동명 그룹 | 이름이 같은 학생은 프로그램이 자동으로 찾아 서로 다른 반에 배정하도록 묶습니다. |
+- **엑셀 한 장으로 시작** — 반·번호·이름·성별·성적만 적어 불러오기
+- **고른 학급** — 반별 인원, 남녀 수, 성적 평균 자동 조정
+- **통합·분리 그룹** — 같은 반에 둘 학생, 서로 다른 반에 둘 학생 지정
+- **동명이인 자동 분리** — 이름이 같은 학생은 서로 다른 반으로
+- **끌어다 놓는 수정** — 학생 이름을 다른 반으로 옮기기, 실행취소 지원
+- **편성 검증** — 인원·성별·성적 균형과 그룹 조건 재확인
+- **내 컴퓨터에만 저장** — 회원가입·로그인 불필요, 학생 자료 외부 전송 없음. 작업 자동 저장
 
-## 작업 저장과 인쇄
+## 시작하기
 
-학생 자료와 편성 작업은 사용 중인 컴퓨터에 자동 저장됩니다. 프로그램을 다시 열면 지난 작업을 이어서 할 수 있습니다.
+1. [**Releases**](https://github.com/cordmin/ClassPlacement/releases/latest)에서 `ClassPlacementSetup.exe` 내려받아 설치
+2. **기초 편성 작업**에서 [**명단 양식**] 작성 후 [**명단 불러오기**]
+3. 같은 반·다른 반에 둘 학생은 이름 클릭으로 선택, 마우스 오른쪽 버튼으로 그룹 추가
+4. **자동 학급 편성**에서 학급 수 정하고 [**편성 시작**]. 고칠 자리는 **수동 학급 편성**에서 끌어다 이동
+5. **학급 편성 결과**에서 [**편성 결과 내려받기**]로 엑셀 저장. 반별 명단은 [**인쇄하기**]로 바로 출력
 
-| 하고 싶은 일 | 방법 |
-| --- | --- |
-| 작업을 파일로 보관하거나 다른 컴퓨터에서 이어서 하기 | 왼쪽의 **저장**으로 작업 파일을 만듭니다. 다른 컴퓨터에서는 이 파일을 옮긴 뒤 **열기**를 눌러 불러옵니다. |
-| 반별 명단 인쇄하기 | **수동 학급 편성** 위쪽 메뉴에서 그룹 점 또는 성적 표시를, 번호순·성적순·성별 성적순 정렬을 고릅니다. 원하는 화면에서 **인쇄하기**를 누릅니다. |
+> 사용 순서 안내는 오른쪽 위 **?** 단추 · 다른 컴퓨터에서 이어 하기는 왼쪽 [**저장**]으로 만든 작업 파일을 [**열기**]
 
-[개인정보 처리방침](src/static/privacy.md) · [업데이트 내역](RELEASE_NOTES.md)
+## 문제 신고
+
+[이슈](https://github.com/cordmin/ClassPlacement/issues)에 기록. 화면 캡처는 학생 이름을 가린 뒤 첨부.
+
+## 사용한 오픈소스
+
+- 글꼴 · [Pretendard](https://github.com/orioncactus/pretendard) by orioncactus (SIL OFL 1.1)
+- 아이콘 · [Lucide](https://lucide.dev) (ISC)
+- 엑셀 · [pandas](https://pandas.pydata.org) (BSD-3-Clause) · [openpyxl](https://openpyxl.readthedocs.io) (MIT)
+- 화면 · [pywebview](https://pywebview.flowrl.com) (BSD-3-Clause) · [Flask](https://flask.palletsprojects.com) (BSD-3-Clause)
 
 <details>
-<summary>개발과 배포 참고</summary>
+<summary><b>개발과 배포 참고</b></summary>
 
-- Windows에서 Python 3.12를 사용합니다. 설치 파일을 빌드하려면 Node.js와 Inno Setup 6도 필요합니다. [빌드 스크립트](scripts/build.ps1)
-- 승인된 배포는 버전과 업데이트 내역을 갱신한 뒤 GitHub Actions의 `release`를 수동 실행합니다. [버전 설정](src/updater.py) · [배포 설정](.github/workflows/release.yml)
-- 공유용 소스는 최신 릴리스에 든 소스 ZIP을 사용합니다. [릴리스](https://github.com/cordmin/ClassPlacement/releases/latest) · [오픈소스 라이선스](src/static/licenses.txt)
+- Windows의 Python 3.12 사용. 설치 파일 빌드에는 Node.js와 Inno Setup 6 필요. [빌드 스크립트](scripts/build.ps1)
+- 배포는 버전과 업데이트 내역 갱신 후 GitHub Actions의 `release` 수동 실행. [버전 설정](src/updater.py) · [배포 설정](.github/workflows/release.yml)
+- 소스 공유는 최신 릴리스의 소스 ZIP 사용. [릴리스](https://github.com/cordmin/ClassPlacement/releases/latest)
 
 </details>
+
+<br>
+
+<div align="center">
+<sub>사용한 오픈소스와 라이선스 <a href="src/static/licenses.txt">licenses.txt</a> · <a href="src/static/privacy.md">개인정보 처리방침</a> · <a href="RELEASE_NOTES.md">업데이트 내역</a></sub>
+</div>
