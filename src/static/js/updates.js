@@ -12,9 +12,6 @@ function openAbout() {
 
 document.getElementById("aboutDialog").addEventListener("keydown", e => e.stopPropagation());
 updateDialog.addEventListener("keydown", e => e.stopPropagation());
-updateDialog.addEventListener("cancel", e => {
-  if (document.getElementById("updLater").disabled) e.preventDefault();
-});
 
 async function checkUpdate(manual = false) {
   const checkButton = document.getElementById("aboutCheckUpdate");
@@ -56,6 +53,7 @@ async function checkUpdate(manual = false) {
 }
 
 function setUpdateBusy(busy) {
+  updateDialog.closedBy = busy ? "none" : "closerequest";   // 받는 중에는 Esc 로도 닫히지 않는다
   for (const id of ["updOk", "updLater", "updClose"]) document.getElementById(id).disabled = busy;
   document.getElementById("updBar").hidden = !busy;
 }
