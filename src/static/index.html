@@ -507,8 +507,9 @@
 
 <!-- 업데이트 안내 -->
 <dialog id="updateDialog" class="modal-box-styled update-dialog" aria-labelledby="updTitle">
-  <div class="modal-head-styled" id="updTitle">
-    <svg width="20" height="20"><use href="#i-download"/></svg> 새 버전 업데이트
+  <div class="modal-head-styled">
+    <svg width="20" height="20"><use href="#i-download"/></svg> <span id="updTitle">새 버전 업데이트</span>
+    <button type="button" class="modal-x" id="updClose" onclick="updateDialog.close()" title="닫기" aria-label="닫기"><svg width="16" height="16"><use href="#i-x"/></svg></button>
   </div>
   <div class="modal-body update-body">
     <div class="update-vers"><span id="updFrom"></span><svg width="16" height="16"><use href="#i-arrow-right"/></svg><b id="updTo"></b></div>

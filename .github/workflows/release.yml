@@ -3,6 +3,11 @@ name: release
 
 on:
   workflow_dispatch:
+    inputs:
+      replace_existing:
+        description: '현재 버전의 태그와 설치 파일을 교체'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -25,8 +30,10 @@ jobs:
           $m = Select-String -Path src/updater.py -Pattern "^APP_VERSION = '(\d+\.\d+\.\d+)'$"
           if (-not $m) { throw "updater.py 에서 APP_VERSION 을 찾지 못했습니다." }
           $ver = $m.Matches[0].Groups[1].Value
-          if (git ls-remote --tags origin "refs/tags/v$ver") { throw "v$ver 은 이미 배포됐습니다. APP_VERSION 을 올려 주세요." }
+          if ($env:REPLACE_EXISTING -ne 'true' -and (git ls-remote --tags origin "refs/tags/v$ver")) { throw "v$ver 은 이미 배포됐습니다. APP_VERSION 을 올려 주세요." }
           "VERSION=$ver" >> $env:GITHUB_ENV
+        env:
+          REPLACE_EXISTING: ${{ inputs.replace_existing }}
 
       - uses: actions/setup-python@v7
         with:
@@ -53,6 +60,15 @@ jobs:
         shell: pwsh
         run: |
           python -c "import sys; sys.path.insert(0, 'src'); from updater import release_notes; n = release_notes(open('RELEASE_NOTES.md', encoding='utf-8').read(), 'v$env:VERSION'); n or sys.exit('RELEASE_NOTES.md 에 v$env:VERSION 내용이 없습니다.'); open('release-body.md', 'w', encoding='utf-8').write(''.join('- ' + x + chr(10) for x in n))"
+
+      - name: Update existing version tag
+        if: inputs.replace_existing
+        shell: pwsh
+        run: |
+          git tag --force "v$env:VERSION" $env:GITHUB_SHA
+          if ($LASTEXITCODE -ne 0) { throw '버전 태그를 갱신하지 못했습니다.' }
+          git push --force origin "refs/tags/v$env:VERSION"
+          if ($LASTEXITCODE -ne 0) { throw '버전 태그를 푸시하지 못했습니다.' }
 
       - uses: softprops/action-gh-release@v3
         with:

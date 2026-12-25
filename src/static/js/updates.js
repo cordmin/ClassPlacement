@@ -56,7 +56,7 @@ async function checkUpdate(manual = false) {
 }
 
 function setUpdateBusy(busy) {
-  document.getElementById("updOk").disabled = document.getElementById("updLater").disabled = busy;
+  for (const id of ["updOk", "updLater", "updClose"]) document.getElementById(id).disabled = busy;
   document.getElementById("updBar").hidden = !busy;
 }
 

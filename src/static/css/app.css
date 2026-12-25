@@ -924,6 +924,10 @@ body.class-dragging, body.class-dragging * { cursor: grabbing !important; user-s
   display: flex; align-items: center; gap: 10px;
   background: var(--brand); color: #FFFFFF; font-size: 0.9375rem; font-weight: 700; line-height: 1.4;
 }
+.modal-x { margin: -3px -7px -3px auto; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 6px; background: none; color: rgba(255,255,255,0.8); cursor: pointer; }
+.modal-x:hover:not(:disabled) { background: #F04A4A; color: #FFFFFF; }
+.modal-x:disabled, .update-dialog .btn-sm:disabled { opacity: 0.55; cursor: wait; }
+.modal-x svg { width: 16px; height: 16px; pointer-events: none; }
 .modal-body { padding: 24px; word-break: keep-all; overflow-wrap: break-word; }
 #confirmMsg { font-size: 0.84375rem; font-weight: 600; color: var(--text-main); line-height: 1.6; white-space: pre-line; }
 .reset-confirm #confirmMsg { text-align: center; }
